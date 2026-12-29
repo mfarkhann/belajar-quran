@@ -65,19 +65,3 @@ export function judge(input: EngineInput): Promise<EngineResult> {
     w.postMessage(input)
   })
 }
-
-/**
- * Whether the take followed this ayah at all. It only decides if the engine's reading applies (the engine reads a
- * take as this one ayah, start to stop). It never marks a word: only the engine does.
- */
-export function followedAyah(heard: number[], units: number[]): boolean {
-  const a = heard.filter((u) => u > 1)
-  const b = units.filter((u) => u > 1)
-  let row = new Array<number>(b.length + 1).fill(0)
-  for (const x of a) {
-    const next = [0]
-    for (let j = 1; j <= b.length; j++) next[j] = x === b[j - 1] ? row[j - 1] + 1 : Math.max(row[j], next[j - 1])
-    row = next
-  }
-  return row[b.length] >= b.length / 2
-}
