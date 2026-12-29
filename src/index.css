@@ -29,3 +29,8 @@ button:disabled { opacity: .5; }
 .heard { font-size: 1.5rem; line-height: 2; margin: 4px 0; }
 .flags { padding-inline-start: 20px; line-height: 1.8; }
 .flags b { color: #c0392b; font-size: 1.3rem; margin-inline-end: 6px; }
+footer { text-align: center; padding: 16px 0; }
+a { color: #1f7a5c; }
+.privacy h3 { color: #1f7a5c; margin: 20px 0 6px; }
+.privacy p, .privacy li { line-height: 1.6; }
+quranlab-sharing-settings { --ql-accent: #1f7a5c; --ql-accent-fg: #fff; }
