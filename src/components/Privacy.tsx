@@ -35,8 +35,8 @@ export default function Privacy() {
       <h2>Kebijakan Privasi</h2>
       <p className="muted">Hafalan Quran · berlaku sejak 29 Desember 2026</p>
       <p>
-        Hafalan Quran tidak memakai akun dan tidak meminta nama. Bacaan Anda diperiksa di perangkat Anda sendiri.
-        Rekaman hanya keluar dari perangkat bila Anda menyetujuinya.
+        Hafalan Quran tidak memakai akun. Nama panggilan hanya diminta bila Anda menyambungkan HP dengan kode keluarga.
+        Bacaan Anda diperiksa di perangkat Anda sendiri. Rekaman hanya keluar dari perangkat bila Anda menyetujuinya.
       </p>
 
       <h3>Mikrofon dan bacaan</h3>
@@ -75,9 +75,22 @@ export default function Privacy() {
 
       <h3>Data di perangkat Anda</h3>
       <p>
-        Riwayat latihan (tanggal, bagian yang dibaca, dan persentase) model, teks ayat, dan suara qari yang pernah diputar disimpan di peramban
-        Anda, supaya aplikasi bisa dipakai tanpa internet. Hapus data
-        situs ini di pengaturan peramban untuk menghilangkannya.
+        Tugas harian, poin, hasil kuis, kemajuan hafalan, model, teks ayat, dan suara qari yang diputar atau diunduh
+        disimpan di peramban Anda, supaya aplikasi bisa dipakai tanpa internet. Hapus data situs ini di pengaturan
+        peramban untuk menghilangkannya.
+      </p>
+
+      <h3>Kode keluarga (pilihan Anda)</h3>
+      <p>
+        Bila Anda memasukkan kode keluarga, data berikut dikirim ke Firebase milik Google supaya HP orang tua dapat
+        melihatnya: nama panggilan anak, rencana hafalan, tugas dan poin per hari, hasil kuis, serta berapa kali tiap
+        ayat dibaca dan ditandai. Rekaman suara tidak dikirim. Kode keluarganya sendiri juga tidak dikirim, hanya
+        alamat acak yang dihitung darinya. Siapa pun yang mengetahui kode keluarga dapat membuka data ini, jadi pilih
+        kode yang sulit ditebak dan jangan dibagikan.
+      </p>
+      <p>
+        Tombol Putuskan menghentikan pengiriman dari HP itu, tetapi data yang sudah terkirim tetap tersimpan. Untuk
+        menghapusnya, hubungi pengembang aplikasi.
       </p>
 
       <h3>Layanan lain</h3>
