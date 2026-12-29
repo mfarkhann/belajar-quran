@@ -17,6 +17,7 @@ button:disabled { opacity: .5; }
 .mushaf { font-family: 'Amiri Quran', 'Amiri', 'Noto Naskh Arabic', serif; font-size: 2rem; line-height: 2.6; text-align: justify; background: #fffdf6; border: 1px solid #e6d9b8; border-radius: 14px; padding: 16px; margin-top: 10px; }
 .wordwrap { display: inline-block; margin: 0 4px; }
 .w { display: inline-block; border-bottom: 3px solid #d5c9a8; text-align: center; }
+.w.said { border-color: transparent; }
 .w.ok { border-color: transparent; color: #14573f; }
 .w.cur { border-color: #1f7a5c; }
 .w.bad { border-color: #c0392b; color: #c0392b; background: #fdecea; border-radius: 6px; }

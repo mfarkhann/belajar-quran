@@ -90,3 +90,26 @@ export function findStop(heard: Heard[], texts: number[][]): Stop | null {
   }
   return null
 }
+
+export interface Spot {
+  /** Which of the texts the learner is in. */
+  ayah: number
+  /** Words of it said so far. */
+  words: number
+}
+
+/** The words said so far, so that their text can open. It says nothing about how they were said. */
+export function wordsSaid(heard: Heard[], texts: { units: number[]; words: number[] }[]): Spot | null {
+  const place = follow(heard, texts.flatMap((t) => t.units))
+  if (place.misfit > MAX_MISFIT) return null
+  let left = place.reached
+  let spot: Spot | null = null
+  for (let ayah = 0; ayah < texts.length && left > 0; ayah++) {
+    const words = texts[ayah].words.filter((_, i) => texts[ayah].units[i] > 1)
+    // A word is said once its last sound is: the next sound, if there is one, belongs to another word.
+    const said = left >= words.length ? words[words.length - 1] + 1 : words[left] === words[left - 1] ? words[left - 1] : words[left - 1] + 1
+    if (said > 0) spot = { ayah, words: said }
+    left -= words.length
+  }
+  return spot
+}
