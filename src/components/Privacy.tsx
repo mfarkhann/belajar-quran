@@ -41,7 +41,7 @@ export default function Privacy() {
 
       <h3>Mikrofon dan bacaan</h3>
       <p>
-        Mikrofon hanya dipakai setelah Anda menekan “Baca ayat ini”. Suara diolah di perangkat oleh TajweedFormer dari
+        Mikrofon hanya dipakai setelah Anda menekan tombol baca, dan ditutup saat bacaan selesai. Suara diolah di perangkat oleh TajweedFormer dari
         Quran Lab. Aplikasi ini tidak menyimpan rekaman, dan pengembangnya tidak menerimanya.
       </p>
 
