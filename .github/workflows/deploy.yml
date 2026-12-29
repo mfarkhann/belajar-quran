@@ -24,7 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
+        env:
+          VITE_QURANLAB_KEY: ${{ secrets.VITE_QURANLAB_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

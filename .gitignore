@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Quran Lab SDK
+.env*.local
+.claude/skills/quranlab-sdk/quranlab-sdk.checked

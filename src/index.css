@@ -26,3 +26,6 @@ button:disabled { opacity: .5; }
 .err { color: #c0392b; } .err.big { font-size: 1.2rem; font-weight: 700; }
 .muted { color: #777; font-size: .9rem; }
 .result { text-align: center; }
+.heard { font-size: 1.5rem; line-height: 2; margin: 4px 0; }
+.flags { padding-inline-start: 20px; line-height: 1.8; }
+.flags b { color: #c0392b; font-size: 1.3rem; margin-inline-end: 6px; }

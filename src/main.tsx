@@ -8,3 +8,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Development only: http://localhost:5173/belajar-quran/?quranlab-sample plays the model's own clips.
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('quranlab-sample')) import('./dev/sample')
