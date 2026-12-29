@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { RECITERS, audioUrl, getChapters, versesByChapter } from '../lib/quran'
+import { AUDIO_FAILED, RECITERS, audioUrl, getChapters, versesByChapter } from '../lib/quran'
 import type { Chapter, Verse } from '../lib/quran'
 
 export default function Listen() {
@@ -46,7 +46,7 @@ export default function Listen() {
       else playIdx(idx + 1)
     }
     a.onerror = () => {
-      setErr('Audio gagal dimuat (periksa koneksi).')
+      setErr(AUDIO_FAILED)
       stop()
     }
     audio.current = a

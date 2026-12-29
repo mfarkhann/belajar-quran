@@ -5,7 +5,7 @@ import type { TajweedChunk, TajweedModel, TajweedSession } from '@quran-lab/tajw
 import { HEAD_NAMES } from '../feedback/engine'
 import { wordFlags } from '../feedback/words'
 import type { WordFlag } from '../feedback/words'
-import { MAX_MISFIT, findStop, follow, unitCount } from './follow'
+import { MAX_MISFIT, findStop, follow, unitCount, wordsSaid } from './follow'
 import type { Stop } from './follow'
 import { judge, takeHeads } from './tajweed'
 
@@ -25,6 +25,8 @@ export interface ReaderEvents {
   onListening: () => void
   /** The ayah at `index` is being recited; `heard` is the take so far. */
   onProgress: (index: number, heard: string) => void
+  /** The first `words` words of the ayah at `index` were said, and all ayat of this take before it. */
+  onWords: (index: number, words: number) => void
   /** Ayat `from` to `to` (not included) were recited: their text may show. */
   onRecited: (from: number, to: number) => void
   onResult: (index: number, result: AyahResult) => void
@@ -117,6 +119,8 @@ export function readAyat(model: TajweedModel, ayat: ReaderAyah[], first: number,
         let last: TajweedChunk | null = null
         let speechEnd = 0
         let spoke = false
+        let followed = 0 // tokens already followed
+        let restUntil = 0
         const tokens = () => last?.decoded.tokens.map((t) => ({ id: t.id, firstMs: t.firstMs, lastMs: t.lastMs })) ?? []
         const stopped = () => (texts ? findStop(tokens(), texts.map((t) => t.units)) : null)
 
@@ -133,6 +137,15 @@ export function readAyat(model: TajweedModel, ayat: ReaderAyah[], first: number,
             heads: HEAD_NAMES,
             onChunk: (chunk) => {
               last = chunk
+              // Opens the words as they are said. A long take costs more to follow, so a slow phone does it less often.
+              if (texts && chunk.decoded.tokens.length !== followed && performance.now() >= restUntil) {
+                followed = chunk.decoded.tokens.length
+                const began = performance.now()
+                const spot = wordsSaid(tokens(), texts.slice(0, 2))
+                restUntil = performance.now() + 5 * (performance.now() - began)
+                // The screen's words are counted only where the reference splits the ayah the same way.
+                if (spot && texts[spot.ayah].wordCount === ahead[spot.ayah].words) ev.onWords(index + spot.ayah, spot.words)
+              }
               if (chunk.speech) {
                 spoke = true
                 speechEnd = chunk.endMs

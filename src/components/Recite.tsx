@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { audioUrl, getChapters, versesByAyah, versesByChapter, versesByPage } from '../lib/quran'
+import { AUDIO_FAILED, audioUrl, getChapters, versesByAyah, versesByChapter, versesByPage } from '../lib/quran'
 import type { Chapter, Verse } from '../lib/quran'
 import { saveSession } from '../lib/progress'
 import { readAyat } from '../lib/reader'
@@ -21,12 +21,13 @@ export default function Recite({ onSaved }: { onSaved: () => void }) {
   const [idx, setIdx] = useState(0) // the ayah being recited; verses.length when all are done
   const [shown, setShown] = useState<Set<string>>(new Set()) // ayat whose text may show
   const [peek, setPeek] = useState(0) // words of the current ayah shown before it is recited
+  const [live, setLive] = useState({ index: 0, words: 0 }) // words said in this take: they open at once, without marks
   const [hint, setHint] = useState(false)
   const [phase, setPhase] = useState<Phase>('idle')
   const [heard, setHeard] = useState('')
   const [error, setError] = useState('')
   const [results, setResults] = useState<Record<string, AyahResult>>({})
-  const [helped, setHelped] = useState<Record<string, number>>({}) // words shown before reciting, per ayah
+  const [helped, setHelped] = useState<Record<string, number[]>>({}) // words shown before reciting, per ayah
   const saved = useRef(false)
 
   const reader = useRef<Reader | null>(null)
@@ -55,7 +56,7 @@ export default function Recite({ onSaved }: { onSaved: () => void }) {
   // Keeps the ayah being recited in view, so that the learner never has to touch the screen.
   useEffect(() => {
     if (phase === 'listening') current.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  }, [idx, phase])
+  }, [idx, live.index, phase])
 
   const reset = () => {
     cancel()
@@ -63,6 +64,7 @@ export default function Recite({ onSaved }: { onSaved: () => void }) {
     setIdx(0)
     setShown(new Set())
     setPeek(0)
+    setLive({ index: 0, words: 0 })
     setHint(false)
     setError('')
     setResults({})
@@ -89,6 +91,7 @@ export default function Recite({ onSaved }: { onSaved: () => void }) {
   const goTo = (i: number) => {
     setIdx(i)
     setPeek(0)
+    setLive({ index: i, words: 0 })
     setHint(false)
     setHeard('')
   }
@@ -97,7 +100,7 @@ export default function Recite({ onSaved }: { onSaved: () => void }) {
   const start = async (first: number, end: number) => {
     if (phase !== 'idle') return
     const id = ++run.current
-    const live = () => run.current === id
+    const active = () => run.current === id
     const back = idx // a single ayah read again leaves the place where it was
     const again = verses.slice(first, end).map((v) => v.key)
     audio.current?.pause()
@@ -108,27 +111,34 @@ export default function Recite({ onSaved }: { onSaved: () => void }) {
     setPhase('opening')
     try {
       const model = await getModel()
-      if (!live()) return
+      if (!active()) return
       const ayat = verses.slice(0, end).map((v) => ({ key: v.key, words: v.words.length }))
       const r = readAyat(model, ayat, first, {
-        onListening: () => live() && setPhase('listening'),
-        onProgress: (_, text) => live() && setHeard(text),
+        onListening: () => active() && setPhase('listening'),
+        onProgress: (_, text) => active() && setHeard(text),
+        onWords: (index, words) => {
+          if (!active()) return
+          setLive((was) => (index > was.index || (index === was.index && words > was.words) ? { index, words } : was))
+          setHint(false)
+        },
         onRecited: (from, next) => {
-          if (!live()) return
+          if (!active()) return
           setShown((s) => new Set([...s, ...verses.slice(from, next).map((v) => v.key)]))
           goTo(next)
           if (next >= end) setPhase('checking')
         },
-        onResult: (i, result) => live() && setResults((all) => ({ ...all, [verses[i].key]: result })),
+        onResult: (i, result) => active() && setResults((all) => ({ ...all, [verses[i].key]: result })),
       })
       reader.current = r
       await r.done
     } catch (e) {
-      if (live()) setError(errorText(e))
+      if (active()) setError(errorText(e))
     } finally {
-      if (live()) {
+      if (active()) {
         reader.current = null
         if (end <= back) goTo(back)
+        setLive({ index: 0, words: 0 }) // an ayah that was not finished closes again
+        setPeek(0)
         setPhase('idle')
       }
     }
@@ -139,24 +149,29 @@ export default function Recite({ onSaved }: { onSaved: () => void }) {
     reader.current?.stop()
   }
 
-  const verse: Verse | undefined = verses[idx]
+  // Where the learner is: in the ayah being recited or, when ayat are joined, in one after it.
+  const at = Math.max(idx, live.index)
+  const verse: Verse | undefined = verses[at]
+  const open = Math.max(at === idx ? peek : 0, at === live.index ? live.words : 0) // its first words that show
   const showWord = () => {
-    if (!verse || peek >= verse.words.length) return
-    setHelped((h) => ({ ...h, [verse.key]: Math.max(h[verse.key] ?? 0, peek + 1) }))
-    setPeek(peek + 1)
+    if (!verse || open >= verse.words.length) return
+    setHelped((h) => ({ ...h, [verse.key]: [...new Set([...(h[verse.key] ?? []), open])] }))
+    if (at === idx) setPeek(open + 1)
+    else setLive({ index: at, words: open + 1 })
     setHint(false)
   }
 
   const play = (key: string) => {
     audio.current?.pause()
     audio.current = new Audio(audioUrl('Alafasy_128kbps', key))
+    audio.current.onerror = () => setError(AUDIO_FAILED)
     audio.current.play().catch(() => {})
   }
 
   const judged = verses.filter((v) => results[v.key]?.flags)
   const words = judged.reduce((n, v) => n + v.words.length, 0)
   const marked = judged.reduce(
-    (n, v) => n + Math.min(v.words.length, Math.max(results[v.key].flags!.length, helped[v.key] ?? 0)),
+    (n, v) => n + Math.min(v.words.length, Math.max(results[v.key].flags!.length, helped[v.key]?.length ?? 0)),
     0,
   )
   const share = words ? (words - marked) / words : 0
@@ -251,7 +266,7 @@ export default function Recite({ onSaved }: { onSaved: () => void }) {
             <button onClick={showWord} disabled={!verse || phase === 'checking'}>👁 Tampilkan kata</button>
             {listening && idx + 1 < verses.length && <button onClick={() => reader.current?.next()}>⏭ Lewati ayat</button>}
             {!busy && <button onClick={reset}>↺ Ulangi semua</button>}
-            <span className="muted">Ayat {Math.min(idx + 1, verses.length)}/{verses.length}</span>
+            <span className="muted">Ayat {Math.min(at + 1, verses.length)}/{verses.length}</span>
           </div>
           {listening && verses.length > 1 && (
             <p className="muted">Baca terus sampai selesai. Berhenti sebentar di akhir ayat, lalu lanjutkan. Tandanya muncul di akhir.</p>
@@ -261,26 +276,26 @@ export default function Recite({ onSaved }: { onSaved: () => void }) {
 
           <div className="mushaf" dir="rtl" lang="ar">
             {verses.map((v, vi) => {
-              const open = shown.has(v.key)
-              if (!open && vi > idx) return null
+              const whole = shown.has(v.key) || (vi >= idx && vi < at)
+              if (!whole && vi > at) return null
               // Marks wait until the reading ends, so that they never interrupt the learner.
               const r = busy ? undefined : results[v.key]
               const flagged = new Set(r?.aligned ? r.flags?.map((f) => f.word) : [])
-              const here = vi === idx
+              const here = vi === at
               return (
                 <span key={v.key} ref={here ? current : undefined}>
                   {v.words.map((w, i) => {
-                    const visible = open || (here && i < peek)
-                    const cls = !visible ? (here && i === peek ? 'w cur' : 'w') : flagged.has(i) ? 'w bad' : 'w ok'
+                    const visible = whole || (here && i < open)
+                    const cls = !visible ? (here && i === open ? 'w cur' : 'w') : flagged.has(i) ? 'w bad' : r?.flags ? 'w ok' : 'w said'
                     return (
                       <span key={i} className="wordwrap">
                         <span className={cls} style={visible ? undefined : { minWidth: `${Math.max(1.5, w.length * 0.4)}ch` }}>
-                          {visible ? w : here && hint && i === peek ? w[0] + '…' : '\u00A0'}
+                          {visible ? w : here && hint && i === open ? w[0] + '…' : '\u00A0'}
                         </span>
                       </span>
                     )
                   })}
-                  {open && <span className="end">﴿{v.key.split(':')[1]}﴾</span>}
+                  {whole && <span className="end">﴿{v.key.split(':')[1]}﴾</span>}
                 </span>
               )
             })}

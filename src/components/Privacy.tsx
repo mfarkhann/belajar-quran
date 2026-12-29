@@ -75,7 +75,8 @@ export default function Privacy() {
 
       <h3>Data di perangkat Anda</h3>
       <p>
-        Riwayat latihan (tanggal, bagian yang dibaca, dan persentase) serta model disimpan di peramban Anda. Hapus data
+        Riwayat latihan (tanggal, bagian yang dibaca, dan persentase) model, teks ayat, dan suara qari yang pernah diputar disimpan di peramban
+        Anda, supaya aplikasi bisa dipakai tanpa internet. Hapus data
         situs ini di pengaturan peramban untuk menghilangkannya.
       </p>
 
