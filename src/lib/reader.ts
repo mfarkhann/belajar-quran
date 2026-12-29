@@ -175,7 +175,8 @@ export function readAyat(model: TajweedModel, ayat: ReaderAyah[], first: number,
             const heard = (last as TajweedChunk | null)?.decoded.text ?? ''
             await take.cancel()
             if (spoke || asked === 'next') {
-              ev.onRecited(index, index + 1)
+              // Stopped partway through the passage: the ayah stays hidden, and reading goes on from it.
+              if (asked === 'next' || !texts || index === ayat.length - 1) ev.onRecited(index, index + 1)
               ev.onResult(index, {
                 heard,
                 flags: null,
