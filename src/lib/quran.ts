@@ -60,9 +60,12 @@ async function fetchVerses(path: string): Promise<Verse[]> {
 export const versesByChapter = (n: number) => fetchVerses(`verses/by_chapter/${n}`)
 export const versesByPage = (n: number) => fetchVerses(`verses/by_page/${n}`)
 
-export async function versesByAyah(surah: number, ayah: number): Promise<Verse[]> {
+export async function versesByAyah(surah: number, from: number, to = from): Promise<Verse[]> {
   const all = await versesByChapter(surah)
-  return all.filter((v) => v.key === `${surah}:${ayah}`)
+  return all.filter((v) => {
+    const n = Number(v.key.split(':')[1])
+    return n >= from && n <= to
+  })
 }
 
 export const RECITERS = [
