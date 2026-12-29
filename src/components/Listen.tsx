@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { AUDIO_FAILED, RECITERS, audioUrl, getChapters, versesByChapter } from '../lib/quran'
 import type { Chapter, Verse } from '../lib/quran'
+import { setDevice, useStore } from '../lib/store'
+import Download from './Download'
 
 export default function Listen() {
   const [chapters, setChapters] = useState<Chapter[]>([])
   const [surah, setSurah] = useState(1)
   const [verses, setVerses] = useState<Verse[]>([])
-  const [reciter, setReciter] = useState(RECITERS[0].id)
+  const { reciter } = useStore().device // also used by the daily tasks
   const [repeat, setRepeat] = useState(1)
   const [rate, setRate] = useState(1)
   const [playing, setPlaying] = useState<number | null>(null)
@@ -68,7 +70,7 @@ export default function Listen() {
         </label>
         <label>
           Qari
-          <select value={reciter} onChange={(e) => setReciter(e.target.value)}>
+          <select value={reciter} onChange={(e) => setDevice({ reciter: e.target.value })}>
             {RECITERS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
         </label>
@@ -89,6 +91,12 @@ export default function Listen() {
           <button onClick={stop}>⏹ Stop</button>
         </div>
       </div>
+      <Download
+        reciter={reciter}
+        name={RECITERS.find((r) => r.id === reciter)?.name ?? reciter}
+        surah={surah}
+        surahName={chapters.find((c) => c.id === surah)?.name_simple ?? `Surat ${surah}`}
+      />
       {err && <p className="err">{err}</p>}
       <div className="mushaf" dir="rtl" lang="ar">
         {verses.map((v, i) => (

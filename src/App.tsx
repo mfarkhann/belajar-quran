@@ -1,13 +1,25 @@
 import { useEffect, useState } from 'react'
 import Listen from './components/Listen'
 import Offline from './components/Offline'
+import Parent from './components/Parent'
 import Privacy from './components/Privacy'
 import Recite from './components/Recite'
-import { loadProgress, stats } from './lib/progress'
+import Today from './components/Today'
+import { dateKey, pointsOn, streak } from './lib/daily'
+import { earlierDays } from './lib/progress'
+import { useStore } from './lib/store'
+
+type Tab = 'today' | 'listen' | 'recite' | 'parent'
+const TABS: [Tab, string][] = [['today', '🏠 Hari ini'], ['listen', '🎧 Dengar'], ['recite', '🧠 Hafalan'], ['parent', '👨‍👩‍👧 Orang tua']]
 
 export default function App() {
-  const [tab, setTab] = useState<'listen' | 'recite'>('listen')
-  const [s, setS] = useState(() => stats(loadProgress()))
+  const { kid, device } = useStore()
+  const parent = device.role === 'parent'
+  const [tab, setTab] = useState<Tab>(parent ? 'parent' : 'today')
+  useEffect(() => {
+    if (device.kidId) import('./lib/cloud').then((c) => c.connect()).catch(() => {}) // tried again at the next start
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // The privacy page has an address of its own: /belajar-quran/#privasi
   const [privacy, setPrivacy] = useState(location.hash === '#privasi')
   useEffect(() => {
@@ -15,21 +27,29 @@ export default function App() {
     addEventListener('hashchange', onHash)
     return () => removeEventListener('hashchange', onHash)
   }, [])
+  const today = dateKey()
+  // Practice on the parent's phone would count as the child's.
+  const tabs = parent ? TABS.filter(([t]) => t === 'parent' || t === 'listen') : TABS
+  const shown = tabs.some(([t]) => t === tab) ? tab : 'parent'
   return (
     <div className="app">
       <header>
         <h1>🌙 Hafalan Quran</h1>
-        <div className="stats">⭐ {s.stars} · 🔥 {s.streak} hari · ✅ {s.sessions} sesi</div>
+        <div className="stats">⭐ {pointsOn(kid, today)} poin · 🔥 {streak(kid, today, earlierDays())} hari</div>
       </header>
       {privacy ? (
         <Privacy />
       ) : (
         <>
           <nav className="tabs">
-            <button className={tab === 'listen' ? 'on' : ''} onClick={() => setTab('listen')}>🎧 Dengar</button>
-            <button className={tab === 'recite' ? 'on' : ''} onClick={() => setTab('recite')}>🧠 Hafalan</button>
+            {tabs.map(([t, label]) => (
+              <button key={t} className={shown === t ? 'on' : ''} onClick={() => setTab(t)}>{label}</button>
+            ))}
           </nav>
-          {tab === 'listen' ? <Listen /> : <Recite onSaved={() => setS(stats(loadProgress()))} />}
+          {shown === 'today' && <Today />}
+          {shown === 'listen' && <Listen />}
+          {shown === 'recite' && <Recite />}
+          {shown === 'parent' && <Parent />}
         </>
       )}
       <footer className="muted">

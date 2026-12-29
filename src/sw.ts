@@ -33,7 +33,11 @@ const recitations = new CacheFirst({
 registerRoute(
   ({ url }) => url.origin === 'https://everyayah.com',
   async ({ request, event }) => {
-    const whole = await recitations.handle({ event, request: new Request(request.url, { mode: 'cors', credentials: 'omit' }) })
+    // First the files the user downloaded (src/lib/audio.ts), which stay until the user removes them. The page fetches
+    // those with cache: 'no-store' and keeps them itself.
+    if (request.cache === 'no-store') return fetch(request)
+    const downloaded = await (await caches.open('suara-unduhan')).match(request.url)
+    const whole = downloaded ?? await recitations.handle({ event, request: new Request(request.url, { mode: 'cors', credentials: 'omit' }) })
     return request.headers.has('range') && whole.status === 200 ? createPartialResponse(request, whole) : whole
   },
 )

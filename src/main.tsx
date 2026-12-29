@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource/amiri-quran/arabic.css' // has every sign of the text; not every phone's own font does
 import './index.css'
 import App from './App.tsx'
 

@@ -108,6 +108,32 @@ export async function versesByAyah(surah: number, from: number, to = from): Prom
   })
 }
 
+/** The text of these ayat, in this order. */
+export async function versesByKey(keys: string[]): Promise<Verse[]> {
+  const surahs = [...new Set(keys.map((k) => Number(k.split(':')[0])))]
+  const all = new Map((await Promise.all(surahs.map(versesByChapter))).flat().map((v) => [v.key, v]))
+  return keys.flatMap((k) => all.get(k) ?? [])
+}
+
+/** "Al-Ikhlas 1–4, An-Nas 1" */
+export function describe(keys: string[], chapters: Chapter[]): string {
+  const parts: { s: number; from: number; to: number }[] = []
+  for (const k of keys) {
+    const [s, a] = k.split(':').map(Number)
+    const last = parts[parts.length - 1]
+    if (last && last.s === s && last.to === a - 1) last.to = a
+    else parts.push({ s, from: a, to: a })
+  }
+  let before = 0
+  return parts
+    .map(({ s, from, to }) => {
+      const name = s === before ? '' : (chapters.find((c) => c.id === s)?.name_simple ?? `Surat ${s}`) + ' '
+      before = s
+      return name + (from === to ? from : `${from}–${to}`)
+    })
+    .join(', ')
+}
+
 export const RECITERS = [
   { id: 'Alafasy_128kbps', name: 'Mishary Alafasy' },
   { id: 'Husary_Muallim_128kbps', name: 'Al-Husary (Mode Guru)' },
@@ -116,7 +142,7 @@ export const RECITERS = [
   { id: 'Abdul_Basit_Murattal_192kbps', name: 'Abdul Basit' },
 ]
 
-export const AUDIO_FAILED = 'Audio gagal dimuat. Tanpa internet, hanya ayat yang pernah diputar yang bisa didengar.'
+export const AUDIO_FAILED = 'Audio gagal dimuat. Tanpa internet, hanya ayat yang sudah diunduh atau pernah diputar yang bisa didengar.'
 
 export function audioUrl(reciter: string, key: string): string {
   const [s, a] = key.split(':').map(Number)
