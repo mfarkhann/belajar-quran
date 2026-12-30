@@ -3,7 +3,9 @@ import { MAX, dateKey, parts, score, toListen } from '../lib/daily'
 import type { Step } from '../lib/daily'
 import { describe, getChapters, versesByKey } from '../lib/quran'
 import type { Chapter, Verse } from '../lib/quran'
+import { prepareLesson } from '../lib/lesson'
 import { beginDay, useStore } from '../lib/store'
+import { RULES } from '../lib/tajwid'
 import ListenTask from './ListenTask'
 import NextQuiz from './NextQuiz'
 import Reciter from './Reciter'
@@ -99,7 +101,10 @@ export default function Today() {
     }
   }, [])
   // The parent may have changed the plan on their phone.
-  useEffect(beginDay, [today, kid.plan.t])
+  useEffect(() => {
+    beginDay()
+    prepareLesson().catch(() => {}) // tried again when the lesson is opened
+  }, [today, kid.plan.t])
 
   const day = kid.days[today]
   const tasks = day?.tasks
@@ -112,7 +117,9 @@ export default function Today() {
     fresh: describe(tasks.fresh, chapters),
     review: describe(tasks.review, chapters),
     next: 'Lanjutkan 5 ayat acak dari hafalanmu',
-    tajwid: 'Materi singkat dengan contoh, lalu 10 soal',
+    tajwid: day.lesson?.length
+      ? `Materi: ${day.lesson.map((r) => (day.tajwid?.includes(r) ? '✓ ' : '') + (RULES[r]?.name ?? r)).join(', ')} · lalu 10 soal`
+      : 'Materi singkat dengan contoh, lalu 10 soal',
   }
 
   if (step)

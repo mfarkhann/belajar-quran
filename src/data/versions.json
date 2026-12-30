@@ -1,0 +1,16 @@
+[
+  {
+    "version": "1.0.0",
+    "date": "30 Desember 2026",
+    "new": [
+      "Halaman Tentang: penjelasan aplikasi, daftar fitur, dan riwayat versi.",
+      "Pemberitahuan di aplikasi saat ada versi baru."
+    ],
+    "changed": [
+      "Materi tajwid diberikan bertahap: paling banyak 2 materi baru sehari, lalu 1 materi baru sehari setelah 6 materi dibaca.",
+      "Materi tajwid yang belum dibaca muncul lagi besok, dan materi baru menunggu sampai materi itu dibaca.",
+      "Nama materi tajwid hari ini terlihat di daftar tugas.",
+      "Murojaah memakai surat utuh, bukan potongan dari beberapa surat."
+    ]
+  }
+]

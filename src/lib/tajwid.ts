@@ -161,22 +161,35 @@ export function examples(data: Marked[]): Example[] {
   )
 }
 
-export const PER_LESSON = 3
+/** New rules a day: two, until this many were read; then one. */
+export const START = 6
 
-/** What the child has gone through: the rules of every lesson before today, and the last day of each. */
-export function taught(days: Record<string, { tajwid?: string[] }>, today: string): Map<string, string> {
+type Days = Record<string, { lesson?: string[]; tajwid?: string[] }>
+
+/** What the child has read: the rules of the lessons before today, and the last day of each. */
+export function taught(days: Days, today: string): Map<string, string> {
   const last = new Map<string, string>()
   for (const d of Object.keys(days).sort()) if (d < today) for (const r of days[d].tajwid ?? []) last.set(r, d)
   return last
 }
 
-/** Today's rules: ones found in what the child has read, new ones first, then those taught longest ago. */
-export function lessonRules(found: Example[], before: Map<string, string>): string[] {
+/**
+ * The rules of a day's lesson. Rules that were shown before and never read come back, and nothing new is given until
+ * they are read. When every rule found in the child's ayat was read, the one read longest ago is repeated.
+ */
+export function dayLesson(found: Example[], days: Days, today: string): string[] {
+  const day = days[today]
+  const set = (day?.lesson ?? day?.tajwid ?? []).filter((r) => RULES[r])
+  if (set.length) return set
+  const before = taught(days, today)
+  const shown = new Set(Object.keys(days).filter((d) => d < today).flatMap((d) => days[d].lesson ?? []))
+  const all = Object.keys(RULES)
+  const waiting = all.filter((r) => shown.has(r) && !before.has(r))
+  if (waiting.length) return waiting.slice(0, 2)
   const here = new Set(found.map((e) => e.rule))
-  return Object.keys(RULES)
-    .filter((r) => here.has(r))
-    .sort((a, b) => (before.get(a) ?? '').localeCompare(before.get(b) ?? ''))
-    .slice(0, PER_LESSON)
+  const fresh = all.filter((r) => here.has(r) && !before.has(r))
+  if (fresh.length) return fresh.slice(0, before.size < START ? Math.min(2, START - before.size) : 1)
+  return [...before.keys()].filter((r) => RULES[r]).sort((a, b) => before.get(a)!.localeCompare(before.get(b)!)).slice(0, 1)
 }
 
 /** Examples for the lesson: ayat read last come first, each with other letters where there are any. */
