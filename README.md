@@ -84,6 +84,20 @@ npm run build
 
 ## Riwayat versi
 
+### 1.1.0 (30 Desember 2026)
+
+**Baru**
+
+- **Prestasiku:** anak bisa melihat poin, hafalan, materi tajwid, dan ayat yang perlu dilatih lagi.
+- **Hari ini:** ada total poin minggu ini, dibandingkan dengan minggu lalu.
+- **Pengaturan:** ada poin per minggu untuk 8 minggu terakhir.
+- **Dengar:** pilih dari surat apa sampai surat apa, lalu diputar berurutan. Bisa dijeda dan dilanjutkan.
+
+**Diperbarui**
+
+- **Pengaturan:** nama baru untuk menu Orang tua.
+- **Hafalan:** pilihan per surat sekarang paling depan dan jadi pilihan awal.
+
 ### 1.0.0 (30 Desember 2026): versi pertama
 
 - **Hari ini:** tugas harian anak. Selesai semua dapat 260 poin, atau sampai 300 dengan latihan tambahan.

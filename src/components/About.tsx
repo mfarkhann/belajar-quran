@@ -34,7 +34,7 @@ export default function About() {
             {GROUPS.map(([key, title]) => v[key]?.length ? (
               <div key={key}>
                 <h3>{title}</h3>
-                <ul>{v[key].map((t) => <li key={t}>{t}</li>)}</ul>
+                <Features list={v[key]} />
               </div>
             ) : null)}
           </details>

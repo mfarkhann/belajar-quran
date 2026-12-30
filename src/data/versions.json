@@ -1,5 +1,37 @@
 [
   {
+    "version": "1.1.0",
+    "date": "30 Desember 2026",
+    "new": [
+      {
+        "name": "Prestasiku",
+        "text": "anak bisa melihat poin, hafalan, materi tajwid, dan ayat yang perlu dilatih lagi."
+      },
+      {
+        "name": "Hari ini",
+        "text": "ada total poin minggu ini, dibandingkan dengan minggu lalu."
+      },
+      {
+        "name": "Pengaturan",
+        "text": "ada poin per minggu untuk 8 minggu terakhir."
+      },
+      {
+        "name": "Dengar",
+        "text": "pilih dari surat apa sampai surat apa, lalu diputar berurutan. Bisa dijeda dan dilanjutkan."
+      }
+    ],
+    "changed": [
+      {
+        "name": "Pengaturan",
+        "text": "nama baru untuk menu Orang tua."
+      },
+      {
+        "name": "Hafalan",
+        "text": "pilihan per surat sekarang paling depan dan jadi pilihan awal."
+      }
+    ]
+  },
+  {
     "version": "1.0.0",
     "date": "30 Desember 2026",
     "title": "versi pertama",

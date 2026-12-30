@@ -12,9 +12,9 @@ export interface Version {
   title?: string
   /** Everything the app could do in the first version; later ones list only what is new or changed. */
   features?: Feature[]
-  new?: string[]
-  changed?: string[]
-  fixed?: string[]
+  new?: Feature[]
+  changed?: Feature[]
+  fixed?: Feature[]
 }
 
 /** Every version, the newest first. The README holds the same list; a test keeps them alike. */

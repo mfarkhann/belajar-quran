@@ -258,7 +258,7 @@ test('the version is the same in the app, the package and the README', () => {
       }
     }
     check(v.features ?? [], '')
-    for (const line of [...(v.new ?? []), ...(v.changed ?? []), ...(v.fixed ?? [])]) assert.ok(readme.includes(`- ${line}`), line)
+    for (const list of [v.new, v.changed, v.fixed]) check(list ?? [], '')
   }
 })
 
