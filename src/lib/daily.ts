@@ -90,34 +90,57 @@ export function freshAyat(kid: Kid, known: Set<string>): string[] {
 
 const DAY = 86_400_000
 
-/** Passages of up to ten ayat: the ones read longest ago, sooner when words were marked or the parent asked. */
+/** Surahs up to this long are reviewed whole: every surah of juz 30, and most of juz 29. */
+const WHOLE = 60
+
+/**
+ * Whole surahs: the ones read longest ago, sooner when words were marked or the parent asked. The first is given even
+ * when it is longer than the ayat a day of the plan; others are added only while they fit in it. Longer surahs come in
+ * passages of the plan's size.
+ */
 export function reviewAyat(kid: Kid, known: Set<string>): string[] {
-  const size = Math.min(10, kid.plan.review)
-  const parts = new Map<string, string[]>()
+  const units = new Map<string, string[]>()
   for (const k of known) {
     const [s, a] = k.split(':').map(Number)
-    const id = `${s}:${Math.floor((a - 1) / size)}`
-    parts.set(id, [...(parts.get(id) ?? []), k])
-  }
-  const due = (keys: string[]) => {
-    const records = keys.map((k) => kid.ayat[k])
-    // The middle one: a single ayah that was never followed does not bring the passage back every day.
-    let t = records.map((r) => r?.t ?? 0).sort((x, y) => x - y)[Math.floor(records.length / 2)]
-    if (records.some((r) => r?.last)) t -= 3 * DAY
-    if (kid.surahs[keys[0].split(':')[0]]?.grade === 'again') t -= 30 * DAY
-    return t
+    const id = AYAT[s - 1] <= WHOLE ? `${s}` : `${s}:${Math.floor((a - 1) / kid.plan.review)}`
+    units.set(id, [...(units.get(id) ?? []), k])
   }
   const at = (k: string) => k.split(':').map(Number)
-  const order = [...parts.values()]
-    .map((keys) => ({ keys: keys.sort((x, y) => at(x)[1] - at(y)[1]), due: due(keys) }))
-    .sort((x, y) => x.due - y.due || at(y.keys[0])[0] - at(x.keys[0])[0] || at(x.keys[0])[1] - at(y.keys[0])[1])
+  const order = [...units.values()]
+    .map((keys) => {
+      const records = keys.map((k) => kid.ayat[k])
+      // Two thirds read count as reviewed, as for the points: a few ayat that were never followed do not bring the
+      // surah back every day.
+      let due = records.map((r) => r?.t ?? 0).sort((x, y) => x - y)[Math.floor(records.length / 3)]
+      if (records.some((r) => r?.last)) due -= 3 * DAY
+      if (kid.surahs[keys[0].split(':')[0]]?.grade === 'again') due -= 30 * DAY
+      return { keys: keys.sort((x, y) => at(x)[1] - at(y)[1]), due, begun: records.filter(Boolean).length / keys.length }
+    })
+    // Among those never reviewed, one that was begun is finished first.
+    .sort((x, y) => x.due - y.due || y.begun - x.begun || at(y.keys[0])[0] - at(x.keys[0])[0] || at(x.keys[0])[1] - at(y.keys[0])[1])
   const out: string[] = []
-  for (const { keys } of order) {
-    if (out.length && out.length + keys.length > kid.plan.review) continue
-    out.push(...keys)
-    if (out.length >= kid.plan.review) break
-  }
+  for (const { keys } of order) if (!out.length || out.length + keys.length <= kid.plan.review) out.push(...keys)
   return out
+}
+
+/**
+ * A day begun with an earlier version may hold pieces of surahs. Unless its review is finished, the longest of them is
+ * given whole instead, with the day's whole surahs that still fit.
+ */
+function uncut(kid: Kid, date: string, tasks: Tasks, now: number): Tasks {
+  const read = kid.days[date]?.read ?? {}
+  if (tasks.review.filter((k) => read[k]).length >= (tasks.review.length * 2) / 3) return tasks
+  // What was known this morning: today's new ayat do not make a surah look cut.
+  const known = learned({ ...kid, days: { ...kid.days, [date]: {} } })
+  const surahs = [...new Set(tasks.review.map((k) => Number(k.split(':')[0])))].map((s) => {
+    const all = surahKeys(s).filter((k) => known.has(k))
+    return { s, all, cut: AYAT[s - 1] <= WHOLE && all.some((k) => !tasks.review.includes(k)) }
+  })
+  const lead = surahs.filter((x) => x.cut).sort((x, y) => y.all.length - x.all.length)[0]
+  if (!lead) return tasks
+  const review = [...lead.all]
+  for (const x of surahs) if (!x.cut && review.length + x.all.length <= kid.plan.review) review.push(...x.all)
+  return { ...tasks, review, t: now }
 }
 
 /** Today's tasks. They stay as they are once begun; a plan changed before that makes new ones. */
@@ -126,7 +149,7 @@ export function tasksFor(kid: Kid, date: string, now: number): Tasks {
   const old = day?.tasks
   if (old) {
     const begun = [...old.fresh, ...old.review].some((k) => day.read?.[k] || day.listened?.[k])
-    if (begun || kid.plan.t <= old.t) return old
+    if (begun || kid.plan.t <= old.t) return uncut(kid, date, old, now)
   }
   const known = learned(kid)
   return { fresh: freshAyat(kid, known), review: reviewAyat(kid, known), t: now }
