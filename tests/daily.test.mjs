@@ -47,11 +47,67 @@ test('review: longest ago first, marked passages and the parent\'s wish sooner',
   assert.equal(first(), '114:1')
 })
 
-test('every ayah of a long surah comes up for review', () => {
-  const k = kid({ known: [78], review: 5 })
+const surah = (s, from = 1, to = D.AYAT[s - 1]) => Array.from({ length: to - from + 1 }, (_, i) => `${s}:${from + i}`)
+const read = (k, keys, t) => { for (const key of keys) k.ayat[key] = { t, times: 1, marked: 0, last: 0 } }
+
+test('review gives whole surahs: a long one alone, short ones together up to the plan', () => {
+  const k = kid({ known: [78, 96, 113, 114], review: 30 })
+  read(k, surah(78), 1); read(k, surah(96), 2); read(k, surah(114), 3); read(k, surah(113), 4)
+  assert.deepEqual(D.reviewAyat(k, D.learned(k)), surah(78))
+  read(k, surah(78), 5)
+  assert.deepEqual(D.reviewAyat(k, D.learned(k)), [...surah(96), ...surah(114), ...surah(113)])
+})
+
+test('review: a surah that was begun comes before ones never reviewed, two thirds finish it', () => {
+  const k = kid({ known: [78, 96, 113, 114], review: 10 })
+  read(k, surah(78, 11, 20), 1)
+  assert.deepEqual(D.reviewAyat(k, D.learned(k)), surah(78))
+  read(k, surah(78, 1, 27), 2)
+  assert.equal(D.reviewAyat(k, D.learned(k))[0], '114:1')
+})
+
+test('review: over the days every surah of juz 30 comes, always whole', () => {
+  const k = kid({ known: Array.from({ length: 37 }, (_, i) => 78 + i), review: 30 })
   const seen = new Set()
-  for (let d = 1; d <= 8; d++) for (const key of D.reviewAyat(k, D.learned(k))) { seen.add(key); k.ayat[key] = { t: d, times: 1, marked: 0, last: 0 } }
-  assert.equal(seen.size, 40)
+  let days = 0
+  for (; seen.size < 564 && days < 40; days++) {
+    const keys = D.reviewAyat(k, D.learned(k))
+    for (const part of D.parts(keys)) assert.equal(part.length, D.AYAT[part[0].split(':')[0] - 1])
+    keys.forEach((key) => seen.add(key))
+    read(k, keys, days + 1)
+  }
+  assert.equal(seen.size, 564)
+  console.log('juz 30 reviewed in', days, 'days')
+})
+
+test('a day begun with pieces of surahs gets the longest one whole, unless it is finished', () => {
+  const k = kid({ known: [78, 96, 113, 114, 1], surah: 112, review: 30 })
+  const old = { fresh: surah(112, 1, 3), review: [...surah(96, 11, 19), ...surah(78, 11, 20), ...surah(114), ...surah(113)], t: 5 }
+  k.days.x = { tasks: old, read: did(['96:11', '78:11', '112:1']) }
+  const t = D.tasksFor(k, 'x', 9)
+  assert.deepEqual(t, { fresh: old.fresh, review: surah(78), t: 9 })
+  assert.deepEqual(D.merge(k, { days: { x: { tasks: t } } }).days.x.tasks, t)
+  k.days.x.tasks = t
+  assert.equal(D.tasksFor(k, 'x', 10), t) // only once
+  k.days.x = { tasks: old, read: did(old.review) }
+  assert.equal(D.tasksFor(k, 'x', 9), old)
+  // A surah still being memorised is whole as far as it was known this morning.
+  const m = kid({ known: [1], surah: 114, review: 10 })
+  m.days.a = { tasks: { fresh: surah(114, 1, 3), review: surah(1), t: 1 }, read: did(surah(114, 1, 3)) }
+  m.days.b = { tasks: { fresh: surah(114, 4, 6), review: [...surah(1), ...surah(114, 1, 3)], t: 2 }, read: did(['114:4']) }
+  assert.equal(D.tasksFor(m, 'b', 3), m.days.b.tasks)
+})
+
+test('every ayah of a very long surah comes up for review, in passages', () => {
+  const k = kid({ known: [2], review: 30 })
+  const seen = new Set()
+  for (let d = 1; d <= 12; d++) {
+    const keys = D.reviewAyat(k, D.learned(k))
+    assert.ok(keys.length <= 30)
+    keys.forEach((key) => seen.add(key))
+    read(k, keys, d)
+  }
+  assert.ok(seen.size >= 286)
 })
 
 test('an ayah that could not be followed comes back with new ones', () => {

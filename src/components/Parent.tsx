@@ -149,6 +149,7 @@ function PlanCard({ kid, chapters }: { kid: Kid; chapters: Chapter[] }) {
           </select>
         </label>
       </div>
+      <p className="muted">Murojaah memakai surat utuh. Surat yang lebih panjang dari jumlah di atas tetap diberikan utuh; surat pendek digabung sampai jumlah itu. Surat di atas 60 ayat dibagi per hari.</p>
       <p className="muted">Setelah surat ini selesai: di juz 30 lanjut ke surat sebelumnya, di juz lain ke surat sesudahnya. Perubahan berlaku hari ini bila tugasnya belum dimulai.</p>
       <details>
         <summary>Surat yang sudah hafal ({plan.known.length})</summary>
