@@ -146,6 +146,8 @@ test('tajwid data: every rule is explained and has examples, Al-Fatihah is in it
   assert.equal(new Set(inSurahs(1).map((e) => e.key)).size, 7)
   for (const e of all) {
     assert.equal(e.text.join(''), tajwid.find((d) => `${d[0]}:${d[1]}` === e.key)[2])
+    // the coloured part starts at a letter, or nothing would be seen
+    assert.ok(/^\p{L}/u.test(e.text[1]), e.key)
     // mad shilah and mad lin have names of their own
     assert.ok(!/[\u06E5\u06E6]/.test(e.text[1]))
     if (e.rule === 'madd_246' && /[وي]/.test(e.text[1])) assert.ok(!e.text[0].endsWith('\u064E'), e.key)
