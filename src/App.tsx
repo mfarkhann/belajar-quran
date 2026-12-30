@@ -9,7 +9,7 @@ import Today from './components/Today'
 import { dateKey, pointsOn, streak } from './lib/daily'
 import { earlierDays } from './lib/progress'
 import { useStore } from './lib/store'
-import { LATEST, markSeen, seenLatest } from './lib/versions'
+import { LATEST, VERSIONS, markSeen, seenLatest } from './lib/versions'
 
 type Tab = 'today' | 'listen' | 'recite' | 'parent'
 const TABS: [Tab, string][] = [['today', '🏠 Hari ini'], ['listen', '🎧 Dengar'], ['recite', '🧠 Hafalan'], ['parent', '👨‍👩‍👧 Orang tua']]
@@ -55,7 +55,7 @@ export default function App() {
           {!seen && (
             <div className="card news">
               <span>✨ <b>Versi {LATEST}</b> sudah hadir.</span>
-              <a href="#tentang" onClick={() => markSeen()}>Lihat fitur dan perubahannya</a>
+              <a href="#tentang" onClick={() => markSeen()}>{VERSIONS[0].features ? 'Lihat fiturnya' : 'Lihat yang baru'}</a>
               <button className="small" onClick={() => { markSeen(); setSeen(true) }}>Tutup</button>
             </div>
           )}

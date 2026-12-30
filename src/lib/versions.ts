@@ -1,8 +1,17 @@
 import list from '../data/versions.json' with { type: 'json' }
 
+export interface Feature {
+  name: string
+  text: string
+  /** What belongs to it, shown indented. */
+  items?: Feature[]
+}
 export interface Version {
   version: string
   date: string
+  title?: string
+  /** Everything the app could do in the first version; later ones list only what is new or changed. */
+  features?: Feature[]
   new?: string[]
   changed?: string[]
   fixed?: string[]

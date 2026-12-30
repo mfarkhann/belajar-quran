@@ -83,16 +83,17 @@ npm run build
 
 ## Riwayat versi
 
-### 1.0.0 (30 Desember 2026)
+### 1.0.0 (30 Desember 2026): versi pertama
 
-**Baru**
+**Fitur utama**
 
-- Halaman Tentang: penjelasan aplikasi, daftar fitur, dan riwayat versi.
-- Pemberitahuan di aplikasi saat ada versi baru.
-
-**Diperbarui**
-
-- Materi tajwid diberikan bertahap: paling banyak 2 materi baru sehari, lalu 1 materi baru sehari setelah 6 materi dibaca.
-- Materi tajwid yang belum dibaca muncul lagi besok, dan materi baru menunggu sampai materi itu dibaca.
-- Nama materi tajwid hari ini terlihat di daftar tugas.
-- Murojaah memakai surat utuh, bukan potongan dari beberapa surat.
+- **Tugas hari ini:** selesai semua dapat 260 poin, atau sampai 300 dengan latihan tambahan.
+  - **Dengar:** dengarkan ayat hari ini.
+  - **Hafalan baru:** baca ayat yang baru dihafal.
+  - **Murojaah:** ulangi surat secara utuh. Surat yang lebih dari 60 ayat dibagi per hari.
+  - **Sambung ayat:** lanjutkan ayat dari hafalan. Petunjuk surat dan ayat mengurangi sedikit poin.
+  - **Tajwid:** materi dan contoh bersuara, lalu kuis dari ayat yang sudah dibaca.
+- **Periksa bacaan:** baca beberapa ayat sekaligus. Kata terbuka saat dibaca, dan tanda untuk dicek muncul di akhir.
+- **Pilihan qari:** pilih qari dan unduh suaranya untuk didengar tanpa internet.
+- **Orang tua:** atur rencana hafalan dan pantau perkembangan anak dari HP lain dengan kode keluarga.
+- **Tanpa internet:** membaca dan memeriksa bacaan tetap bisa setelah aplikasi siap.

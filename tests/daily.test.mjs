@@ -251,6 +251,13 @@ test('the version is the same in the app, the package and the README', () => {
   const readme = read('README.md')
   for (const v of versions) {
     assert.ok(readme.includes(`### ${v.version} (${v.date})`), v.version)
+    const check = (list, indent) => {
+      for (const f of list) {
+        assert.ok(readme.includes(`\n${indent}- **${f.name}:** ${f.text}\n`), f.name)
+        check(f.items ?? [], indent + '  ')
+      }
+    }
+    check(v.features ?? [], '')
     for (const line of [...(v.new ?? []), ...(v.changed ?? []), ...(v.fixed ?? [])]) assert.ok(readme.includes(`- ${line}`), line)
   }
 })
