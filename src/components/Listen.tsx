@@ -30,13 +30,11 @@ export default function Listen() {
   const now = useRef({ to, repeat, rate, reciter })
   useEffect(() => {
     Object.assign(now.current, { to, repeat, rate, reciter })
-    if (audio.current) audio.current.playbackRate = rate
   }, [to, repeat, rate, reciter])
 
   const surah = place?.surah ?? from
   useEffect(() => {
     getChapters().then(setChapters).catch((e) => setErr(e.message))
-    return () => audio.current?.pause()
   }, [])
   useEffect(() => {
     let live = true
@@ -79,6 +77,7 @@ export default function Listen() {
     setPlaying(true)
     a.play().catch((e) => e.name === 'NotAllowedError' && pause()) // a newer ayah or a pause also ends it, which is fine
   }
+  useEffect(() => () => audio.current?.pause(), []) // leaving this screen
   const choose = (first: number, last: number) => {
     pause()
     setPlace(null)
@@ -114,7 +113,10 @@ export default function Listen() {
         </label>
         <label>
           Kecepatan
-          <select value={rate} onChange={(e) => setRate(+e.target.value)}>
+          <select value={rate} onChange={(e) => {
+            setRate(+e.target.value)
+            if (audio.current) audio.current.playbackRate = +e.target.value
+          }}>
             {[0.75, 1, 1.25].map((n) => <option key={n} value={n}>{n}×</option>)}
           </select>
         </label>
