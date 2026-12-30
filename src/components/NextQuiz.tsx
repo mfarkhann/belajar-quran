@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { QUESTIONS, learned, nextPairs } from '../lib/daily'
+import { QUESTIONS, learned, nextPairs, nextPoints } from '../lib/daily'
 import { AUDIO_FAILED, audioUrl, describe, versesByKey } from '../lib/quran'
 import type { Chapter, Verse } from '../lib/quran'
 import { getState, newId, recordQuiz } from '../lib/store'
 import { shuffle } from '../lib/tajwid'
 import Reciter from './Reciter'
 
-const POINTS = 10
 const LONGEST = 25 // words: a child should be able to go on without a long wait
 
 type Pair = [Verse, Verse]
@@ -27,9 +26,14 @@ export default function NextQuiz({ chapters }: { chapters: Chapter[] }) {
   const [pairs, setPairs] = useState<Pair[] | null>(null)
   const [at, setAt] = useState(0)
   const [state, setState] = useState<'asking' | 'read' | 'shown'>('asking')
+  const [place, setPlace] = useState(false) // the surah and ayah were asked for
   const [score, setScore] = useState({ points: 0, right: 0 })
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
+  const placeRef = useRef(false) // the hint may be opened while the child is already reciting
+  useEffect(() => {
+    placeRef.current = place
+  })
   const id = useRef('')
   const audio = useRef<HTMLAudioElement | null>(null)
 
@@ -41,6 +45,7 @@ export default function NextQuiz({ chapters }: { chapters: Chapter[] }) {
     setPairs(null)
     setAt(0)
     setState('asking')
+    setPlace(false)
     setScore({ points: 0, right: 0 })
     load()
   }
@@ -61,6 +66,7 @@ export default function NextQuiz({ chapters }: { chapters: Chapter[] }) {
     )
 
   const [prompt, next] = pairs[at]
+  const told = place || state !== 'asking' // once it is answered, the place is there to learn from
   const answer = (to: 'read' | 'shown', points: number) => {
     if (state !== 'asking') return // reading it once more does not count twice
     const now = { points: score.points + points, right: score.right + (points ? 1 : 0) }
@@ -79,19 +85,22 @@ export default function NextQuiz({ chapters }: { chapters: Chapter[] }) {
   const go = () => {
     setAt(at + 1)
     setState('asking')
+    setPlace(false)
     setNote('')
   }
 
   return (
     <>
       <div className="card">
-        <p className="muted">Soal {at + 1}/{pairs.length} · {describe([prompt.key], chapters)} · ⭐ {score.points}</p>
+        <p className="muted">Soal {at + 1}/{pairs.length} · ⭐ {score.points}</p>
         <b>Baca ayat sesudah ini:</b>
         <div className="mushaf" dir="rtl" lang="ar">
-          {prompt.words.join(' ')} <span className="end">﴿{prompt.key.split(':')[1]}﴾</span>
+          {prompt.words.join(' ')}{told && <span className="end"> ﴿{prompt.key.split(':')[1]}﴾</span>}
         </div>
+        {told && <p>📍 Soal ini dari <b>{describe([prompt.key], chapters)}</b></p>}
         <div className="actions quiz-actions">
           <button onClick={play}>🔊 Dengar soal</button>
+          {!told && <button onClick={() => setPlace(true)}>💡 Petunjuk: surat dan ayat (−2 poin)</button>}
           {state === 'asking' ? (
             <button onClick={() => answer('shown', 0)}>🏳 Lihat jawaban</button>
           ) : (
@@ -108,7 +117,7 @@ export default function NextQuiz({ chapters }: { chapters: Chapter[] }) {
       ) : (
         // The microphone must not hear the question.
         <div onClickCapture={() => audio.current?.pause()}>
-          <Reciter key={next.key} verses={[next]} quiz onRead={(_, helped) => answer('read', helped ? POINTS / 2 : POINTS)} />
+          <Reciter key={next.key} verses={[next]} quiz onRead={(_, helped) => answer('read', nextPoints(placeRef.current, helped > 0))} />
         </div>
       )}
     </>

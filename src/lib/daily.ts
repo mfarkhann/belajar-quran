@@ -32,6 +32,8 @@ export interface Day {
   listened?: Record<string, 1>
   read?: Record<string, 1>
   quiz?: Record<string, Quiz>
+  /** The tajwid rules of this day's lesson, once it was gone through. */
+  tajwid?: string[]
 }
 export interface AyahRecord {
   /** Last time it was read and checked. */
@@ -130,9 +132,27 @@ export function tasksFor(kid: Kid, date: string, now: number): Tasks {
   return { fresh: freshAyat(kid, known), review: reviewAyat(kid, known), t: now }
 }
 
+/** The ayat of a task in parts of one surah each, every part without gaps. */
+export function parts(keys: string[]): string[][] {
+  const surahs = new Map<string, number[]>()
+  for (const k of keys) {
+    const [s, a] = k.split(':')
+    surahs.set(s, [...(surahs.get(s) ?? []), Number(a)])
+  }
+  const out: string[][] = []
+  for (const [s, ayat] of surahs)
+    ayat.sort((x, y) => x - y).forEach((a, i) => {
+      if (i && ayat[i - 1] === a - 1) out[out.length - 1].push(`${s}:${a}`)
+      else out.push([`${s}:${a}`])
+    })
+  return out
+}
+
 export type Step = 'listen' | 'fresh' | 'review' | 'next' | 'tajwid'
 export const MAX = { listen: 30, fresh: 60, review: 50, next: 50, tajwid: 40, bonus: 30, extra: 40 }
 export const QUESTIONS = { next: 5, tajwid: 10 }
+/** What a right answer to "continue the ayah" gives: less when the surah was shown, half when words were. */
+export const nextPoints = (place: boolean, words: boolean) => 10 - (place ? 2 : 0) - (words ? 5 : 0)
 export const toListen = (t: Tasks) => (t.fresh.length ? t.fresh : t.review)
 
 export interface Score {
@@ -198,10 +218,12 @@ export function merge(a: Kid, b: Partial<Kid>): Kid {
     const l = days[d] ?? {}
     const quiz = { ...l.quiz }
     for (const [id, q] of Object.entries(r.quiz ?? {})) if (!quiz[id] || q.asked > quiz[id].asked) quiz[id] = q
+    const tajwid = [...new Set([...(l.tajwid ?? []), ...(r.tajwid ?? [])])]
     days[d] = {
       listened: { ...l.listened, ...r.listened },
       read: { ...l.read, ...r.read },
       quiz,
+      ...(tajwid.length ? { tajwid } : {}),
       ...(l.tasks || r.tasks ? { tasks: !r.tasks || (l.tasks && l.tasks.t >= r.tasks.t) ? l.tasks : r.tasks } : {}),
     }
   }

@@ -64,3 +64,10 @@ td { padding: 7px 2px; border-top: 1px solid #f0e8d2; } td:last-child { text-ali
 .picks { display: flex; flex-wrap: wrap; gap: 6px; }
 .download, details.card { border-top: 0; }
 .download .actions, .download progress { margin-top: 8px; }
+.part-title { text-align: center; margin: 14px 0 0; }
+.part-title h2 { font-size: 1.5rem; color: #1f7a5c; margin: 0; }
+.part-title p { margin: 2px 0 0; font-weight: 600; }
+.letters { font-family: 'Amiri Quran', serif; font-size: 1.6rem; line-height: 2; text-align: center; margin: 4px 0; }
+.example { border-top: 1px solid #f0e8d2; padding: 8px 0; }
+.example .mushaf { margin-top: 4px; }
+.card.lesson p { line-height: 1.6; }
