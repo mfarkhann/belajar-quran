@@ -5,20 +5,51 @@
     "title": "versi pertama",
     "features": [
       {
-        "name": "Tugas hari ini",
-        "text": "selesai semua dapat 260 poin, atau sampai 300 dengan latihan tambahan.",
+        "name": "Hari ini",
+        "text": "tugas harian anak. Selesai semua dapat 260 poin, atau sampai 300 dengan latihan tambahan.",
         "items": [
-          { "name": "Dengar", "text": "dengarkan ayat hari ini." },
-          { "name": "Hafalan baru", "text": "baca ayat yang baru dihafal." },
-          { "name": "Murojaah", "text": "ulangi surat secara utuh. Surat yang lebih dari 60 ayat dibagi per hari." },
-          { "name": "Sambung ayat", "text": "lanjutkan ayat dari hafalan. Petunjuk surat dan ayat mengurangi sedikit poin." },
-          { "name": "Tajwid", "text": "materi dan contoh bersuara, lalu kuis dari ayat yang sudah dibaca." }
+          {
+            "name": "Dengar",
+            "text": "dengarkan ayat hari ini."
+          },
+          {
+            "name": "Hafalan baru",
+            "text": "baca ayat yang baru dihafal."
+          },
+          {
+            "name": "Murojaah",
+            "text": "ulangi surat secara utuh. Surat yang lebih dari 60 ayat dibagi per hari."
+          },
+          {
+            "name": "Sambung ayat",
+            "text": "lanjutkan ayat dari hafalan. Petunjuk surat dan ayat mengurangi sedikit poin."
+          },
+          {
+            "name": "Tajwid",
+            "text": "materi dan contoh bersuara, lalu kuis dari ayat yang sudah dibaca. Materi baru paling banyak 2 per hari, lalu 1 per hari setelah 6 materi dibaca. Materi yang belum dibaca muncul lagi besok."
+          }
         ]
       },
-      { "name": "Periksa bacaan", "text": "baca beberapa ayat sekaligus. Kata terbuka saat dibaca, dan tanda untuk dicek muncul di akhir." },
-      { "name": "Pilihan qari", "text": "pilih qari dan unduh suaranya untuk didengar tanpa internet." },
-      { "name": "Orang tua", "text": "atur rencana hafalan dan pantau perkembangan anak dari HP lain dengan kode keluarga." },
-      { "name": "Tanpa internet", "text": "membaca dan memeriksa bacaan tetap bisa setelah aplikasi siap." }
+      {
+        "name": "Dengar",
+        "text": "putar surat apa saja dengan qari pilihan. Ulangan per ayat dan kecepatannya bisa diatur, dan suaranya bisa diunduh."
+      },
+      {
+        "name": "Hafalan",
+        "text": "latihan bebas per ayat, halaman, atau surat. Teks tersembunyi dan terbuka saat dibaca, lalu kata yang perlu dicek ditandai di akhir. Ada petunjuk kalau lupa."
+      },
+      {
+        "name": "Orang tua",
+        "text": "atur rencana hafalan dan pantau perkembangan anak dari HP lain dengan kode keluarga."
+      },
+      {
+        "name": "Tanpa internet",
+        "text": "membaca dan memeriksa bacaan tetap bisa setelah aplikasi siap."
+      },
+      {
+        "name": "Tentang",
+        "text": "riwayat versi, dengan pemberitahuan saat ada versi baru."
+      }
     ]
   }
 ]

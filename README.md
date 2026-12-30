@@ -85,15 +85,14 @@ npm run build
 
 ### 1.0.0 (30 Desember 2026): versi pertama
 
-**Fitur utama**
-
-- **Tugas hari ini:** selesai semua dapat 260 poin, atau sampai 300 dengan latihan tambahan.
+- **Hari ini:** tugas harian anak. Selesai semua dapat 260 poin, atau sampai 300 dengan latihan tambahan.
   - **Dengar:** dengarkan ayat hari ini.
   - **Hafalan baru:** baca ayat yang baru dihafal.
   - **Murojaah:** ulangi surat secara utuh. Surat yang lebih dari 60 ayat dibagi per hari.
   - **Sambung ayat:** lanjutkan ayat dari hafalan. Petunjuk surat dan ayat mengurangi sedikit poin.
-  - **Tajwid:** materi dan contoh bersuara, lalu kuis dari ayat yang sudah dibaca.
-- **Periksa bacaan:** baca beberapa ayat sekaligus. Kata terbuka saat dibaca, dan tanda untuk dicek muncul di akhir.
-- **Pilihan qari:** pilih qari dan unduh suaranya untuk didengar tanpa internet.
+  - **Tajwid:** materi dan contoh bersuara, lalu kuis dari ayat yang sudah dibaca. Materi baru paling banyak 2 per hari, lalu 1 per hari setelah 6 materi dibaca. Materi yang belum dibaca muncul lagi besok.
+- **Dengar:** putar surat apa saja dengan qari pilihan. Ulangan per ayat dan kecepatannya bisa diatur, dan suaranya bisa diunduh.
+- **Hafalan:** latihan bebas per ayat, halaman, atau surat. Teks tersembunyi dan terbuka saat dibaca, lalu kata yang perlu dicek ditandai di akhir. Ada petunjuk kalau lupa.
 - **Orang tua:** atur rencana hafalan dan pantau perkembangan anak dari HP lain dengan kode keluarga.
 - **Tanpa internet:** membaca dan memeriksa bacaan tetap bisa setelah aplikasi siap.
+- **Tentang:** riwayat versi, dengan pemberitahuan saat ada versi baru.

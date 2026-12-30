@@ -30,7 +30,7 @@ export default function About() {
         {VERSIONS.map((v, i) => (
           <details key={v.version} open={i === 0 || !!v.features}>
             <summary>Versi {v.version}{v.title && `: ${v.title}`} · {v.date}</summary>
-            {v.features && <><h3>Fitur utama</h3><Features list={v.features} /></>}
+            {v.features && <Features list={v.features} />}
             {GROUPS.map(([key, title]) => v[key]?.length ? (
               <div key={key}>
                 <h3>{title}</h3>
