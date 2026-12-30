@@ -80,6 +80,24 @@ test('review: over the days every surah of juz 30 comes, always whole', () => {
   console.log('juz 30 reviewed in', days, 'days')
 })
 
+test('a day begun with pieces of surahs gets the longest one whole, unless it is finished', () => {
+  const k = kid({ known: [78, 96, 113, 114, 1], surah: 112, review: 30 })
+  const old = { fresh: surah(112, 1, 3), review: [...surah(96, 11, 19), ...surah(78, 11, 20), ...surah(114), ...surah(113)], t: 5 }
+  k.days.x = { tasks: old, read: did(['96:11', '78:11', '112:1']) }
+  const t = D.tasksFor(k, 'x', 9)
+  assert.deepEqual(t, { fresh: old.fresh, review: surah(78), t: 9 })
+  assert.deepEqual(D.merge(k, { days: { x: { tasks: t } } }).days.x.tasks, t)
+  k.days.x.tasks = t
+  assert.equal(D.tasksFor(k, 'x', 10), t) // only once
+  k.days.x = { tasks: old, read: did(old.review) }
+  assert.equal(D.tasksFor(k, 'x', 9), old)
+  // A surah still being memorised is whole as far as it was known this morning.
+  const m = kid({ known: [1], surah: 114, review: 10 })
+  m.days.a = { tasks: { fresh: surah(114, 1, 3), review: surah(1), t: 1 }, read: did(surah(114, 1, 3)) }
+  m.days.b = { tasks: { fresh: surah(114, 4, 6), review: [...surah(1), ...surah(114, 1, 3)], t: 2 }, read: did(['114:4']) }
+  assert.equal(D.tasksFor(m, 'b', 3), m.days.b.tasks)
+})
+
 test('every ayah of a very long surah comes up for review, in passages', () => {
   const k = kid({ known: [2], review: 30 })
   const seen = new Set()
