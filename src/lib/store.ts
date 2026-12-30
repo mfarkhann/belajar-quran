@@ -104,10 +104,17 @@ export function recordQuiz(id: string, quiz: Quiz) {
   change((k) => ({ days: { ...k.days, [today]: { ...k.days[today], quiz: { ...k.days[today]?.quiz, [id]: quiz } } } }))
 }
 
-/** Today's tajwid lesson was gone through. */
+/** The tajwid rules that today's lesson shows. */
 export function recordLesson(rules: string[]) {
   const today = dateKey()
-  change((k) => ({ days: { ...k.days, [today]: { ...k.days[today], tajwid: rules } } }))
+  change((k) => ({ days: { ...k.days, [today]: { ...k.days[today], lesson: rules } } }))
+}
+
+/** One of them was read. */
+export function recordRule(rule: string) {
+  const today = dateKey()
+  const read = state.kid.days[today]?.tajwid ?? []
+  if (!read.includes(rule)) change((k) => ({ days: { ...k.days, [today]: { ...k.days[today], tajwid: [...read, rule] } } }))
 }
 
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)

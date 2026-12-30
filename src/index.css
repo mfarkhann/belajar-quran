@@ -71,3 +71,4 @@ td { padding: 7px 2px; border-top: 1px solid #f0e8d2; } td:last-child { text-ali
 .example { border-top: 1px solid #f0e8d2; padding: 8px 0; }
 .example .mushaf { margin-top: 4px; }
 .card.lesson p { line-height: 1.6; }
+.news { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: #eef8f2; }

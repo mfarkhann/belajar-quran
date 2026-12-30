@@ -1,42 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { QUESTIONS, dateKey, learned } from '../lib/daily'
+import { QUESTIONS, dateKey } from '../lib/daily'
+import { prepareLesson } from '../lib/lesson'
+import type { Material } from '../lib/lesson'
 import { AUDIO_FAILED, audioUrl, describe } from '../lib/quran'
 import type { Chapter } from '../lib/quran'
-import { getState, newId, recordLesson, recordQuiz } from '../lib/store'
-import { PER_LESSON, RULES, examples, lessonExamples, lessonRules, questions, taught } from '../lib/tajwid'
-import type { Example, Marked, Question } from '../lib/tajwid'
+import { getState, newId, recordQuiz, recordRule } from '../lib/store'
+import { RULES, lessonExamples, questions } from '../lib/tajwid'
+import type { Question } from '../lib/tajwid'
 
 const EACH = 3 // for a right answer
 const FINISH = 10 // for answering all of them
 const SOURCE = 'Penanda tajwid: quran-tajweed oleh Collin Fair, CC BY 4.0. Teks: Tanzil Project (tanzil.net).'
-
-interface Material {
-  all: Example[]
-  /** The examples in what the child has read. */
-  found: Example[]
-  today: string[]
-  earlier: string[]
-  /** Today's lesson was gone through before. */
-  again: boolean
-}
-
-async function prepare(): Promise<Material> {
-  const all = examples((await import('../data/tajwid.json')).default as unknown as Marked[])
-  const { kid } = getState()
-  const date = dateKey()
-  const within = (keys: Set<string>) => all.filter((e) => keys.has(e.key))
-  const kinds = (list: Example[]) => new Set(list.map((e) => e.rule)).size
-  // What was read up to today; at the very start, what the child knows and today's ayat; else what the app has.
-  let found = within(new Set(Object.keys(kid.ayat)))
-  if (kinds(found) < PER_LESSON) {
-    const tasks = kid.days[date]?.tasks
-    found = within(new Set([...Object.keys(kid.ayat), ...learned(kid), ...(tasks?.fresh ?? []), ...(tasks?.review ?? [])]))
-  }
-  if (kinds(found) < PER_LESSON) found = all
-  const before = taught(kid.days, date)
-  const done = kid.days[date]?.tajwid?.filter((r) => RULES[r]) ?? []
-  return { all, found, today: done.length ? done : lessonRules(found, before), earlier: [...before.keys()].filter((r) => RULES[r]), again: done.length > 0 }
-}
 
 function Marks({ text }: { text: [string, string, string] }) {
   return <div className="mushaf" dir="rtl" lang="ar">{text[0]}<mark>{text[1]}</mark>{text[2]}</div>
@@ -44,7 +18,9 @@ function Marks({ text }: { text: [string, string, string] }) {
 
 /** The lesson: one rule at a time, with examples from what the child has read. */
 function Lesson({ material, chapters, onDone }: { material: Material; chapters: Chapter[]; onDone: () => void }) {
-  const { today, earlier, found, all, again } = material
+  const { today, earlier, found, all } = material
+  const [again] = useState(() => today.every((r) => getState().kid.days[dateKey()]?.tajwid?.includes(r)))
+  const repeated = today.every((r) => earlier.includes(r))
   const [at, setAt] = useState(0)
   const [note, setNote] = useState('')
   const audio = useRef<HTMLAudioElement | null>(null)
@@ -59,6 +35,7 @@ function Lesson({ material, chapters, onDone }: { material: Material; chapters: 
   }
   const go = (to: number) => {
     audio.current?.pause()
+    if (to > at) recordRule(today[at]) // going on is what counts as read
     if (to >= today.length) return onDone()
     setNote('')
     setAt(to)
@@ -72,7 +49,7 @@ function Lesson({ material, chapters, onDone }: { material: Material; chapters: 
   return (
     <>
       <div className="card lesson">
-        <p className="muted">📖 Materi hari ini {at + 1}/{today.length}</p>
+        <p className="muted">📖 {repeated ? 'Mengulang materi' : `Materi hari ini ${at + 1}/${today.length}`}</p>
         <h2>{rule.name}</h2>
         <p><b>Cara mengenali:</b> {rule.see}</p>
         {rule.letters && <p className="letters" dir="rtl" lang="ar">{rule.letters}</p>}
@@ -117,7 +94,7 @@ export default function TajwidQuiz({ chapters }: { chapters: Chapter[] }) {
   const id = useRef('')
 
   useEffect(() => {
-    prepare().then(setMaterial).catch(() => setError('Materi belum bisa dimuat. Sambungkan ke internet, lalu coba lagi.'))
+    prepareLesson().then(setMaterial).catch(() => setError('Materi belum bisa dimuat. Sambungkan ke internet, lalu coba lagi.'))
   }, [])
   const quiz = (m: Material) => {
     id.current = newId()
@@ -133,11 +110,7 @@ export default function TajwidQuiz({ chapters }: { chapters: Chapter[] }) {
   if (!material) return <p className="muted">Menyiapkan materi…</p>
   if (!list)
     return (
-      <Lesson material={material} chapters={chapters} onDone={() => {
-        recordLesson(material.today)
-        setMaterial({ ...material, again: true })
-        quiz(material)
-      }} />
+      <Lesson material={material} chapters={chapters} onDone={() => quiz(material)} />
     )
   if (at >= list.length)
     return (

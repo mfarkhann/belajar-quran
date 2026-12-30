@@ -210,24 +210,56 @@ test('tajwid data: every rule is explained and has examples, Al-Fatihah is in it
   }
 })
 
-test('tajwid lessons: three rules a day out of what was read, new ones first, then the oldest', () => {
-  const found = inSurahs(1, 112, 113, 114)
+test('tajwid lessons: two new rules a day up to six, then one, then the oldest again', () => {
+  const found = inSurahs(1, 110, 111, 112, 113, 114)
   const here = new Set(found.map((e) => e.rule))
-  const days = {}
-  const seen = new Set()
-  for (let i = 1; seen.size < here.size; i++) {
-    assert.ok(i <= Math.ceil(here.size / 3))
-    const date = `2027-01-0${i}`
-    const rules = T.lessonRules(found, T.taught(days, date))
-    assert.equal(rules.length, 3)
-    if (seen.size + 3 <= here.size) assert.ok(rules.every((r) => here.has(r) && !seen.has(r)))
-    days[date] = { tajwid: rules }
-    rules.forEach((r) => seen.add(r))
+  const days = {}, given = []
+  let n = 0
+  while (T.taught(days, 'z').size < here.size) {
+    assert.ok(++n < 30)
+    const date = `2027-01-${String(n).padStart(2, '0')}`
+    const before = T.taught(days, date)
+    const rules = T.dayLesson(found, days, date)
+    assert.ok(rules.every((r) => here.has(r) && !before.has(r)))
+    given.push(rules.length)
+    days[date] = { lesson: rules, tajwid: rules }
+    assert.deepEqual(T.dayLesson(all, days, date), rules) // the same all day, also when more was read
   }
-  assert.deepEqual(T.taught(days, '2027-01-01'), new Map())
-  const before = T.taught(days, '2027-02-01')
-  const next = T.lessonRules(found, before)
-  assert.ok(next.every((r) => [...before].every(([o, d]) => next.includes(o) || before.get(r) <= d)))
+  assert.ok(here.size > 7)
+  assert.deepEqual(given, [2, 2, 2, ...Array(here.size - 6).fill(1)])
+  assert.deepEqual(T.dayLesson(found, days, '2027-02-01'), [days['2027-01-01'].lesson[0]])
+})
+
+test('tajwid lessons: what was shown and not read comes back before anything new', () => {
+  const found = inSurahs(1, 111, 112, 113, 114)
+  const days = { '2027-01-01': { lesson: ['madd_2', 'madd_246'] } }
+  assert.deepEqual(T.dayLesson(found, days, '2027-01-02'), ['madd_2', 'madd_246'])
+  days['2027-01-02'] = { lesson: ['madd_2', 'madd_246'], tajwid: ['madd_2'] }
+  assert.deepEqual(T.dayLesson(found, days, '2027-01-05'), ['madd_246'])
+  days['2027-01-05'] = { lesson: ['madd_246'], tajwid: ['madd_246'] }
+  const next = T.dayLesson(found, days, '2027-01-06')
+  assert.equal(next.length, 2)
+  assert.ok(!next.includes('madd_2') && !next.includes('madd_246'))
+  // A day begun with the version before this one keeps its three rules.
+  assert.equal(T.dayLesson(found, { x: { tajwid: ['ghunnah', 'qalqalah', 'ikhfa'] } }, 'x').length, 3)
+})
+
+test('the version is the same in the app, the package and the README', () => {
+  const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8')
+  const versions = JSON.parse(read('src/data/versions.json'))
+  assert.equal(JSON.parse(read('package.json')).version, versions[0].version)
+  const readme = read('README.md')
+  for (const v of versions) {
+    assert.ok(readme.includes(`### ${v.version} (${v.date})`), v.version)
+    const check = (list, indent) => {
+      for (const f of list) {
+        assert.ok(readme.includes(`\n${indent}- **${f.name}:** ${f.text}\n`), f.name)
+        check(f.items ?? [], indent + '  ')
+      }
+    }
+    check(v.features ?? [], '')
+    for (const line of [...(v.new ?? []), ...(v.changed ?? []), ...(v.fixed ?? [])]) assert.ok(readme.includes(`- ${line}`), line)
+  }
 })
 
 test('tajwid examples: different ayat, the last read first', () => {
@@ -242,6 +274,8 @@ test('tajwid questions: one right answer, only rules that were taught, from what
     [['lam_shamsiyyah', 'madd_2', 'madd_246'], []],
     [['ghunnah', 'qalqalah', 'ikhfa'], ['lam_shamsiyyah', 'madd_2', 'madd_246', 'iqlab']],
     [['madd_6'], []], // only one example was read
+    [['ghunnah', 'qalqalah'], []], // the first day
+    [['iqlab'], ['ghunnah', 'qalqalah', 'lam_shamsiyyah', 'madd_2', 'madd_246', 'ikhfa']],
   ]
   for (const [today, earlier] of cases)
     for (let n = 0; n < 200; n++) {
@@ -252,9 +286,9 @@ test('tajwid questions: one right answer, only rules that were taught, from what
       assert.ok(asked.every((a) => names.includes(a)))
       for (const r of today) assert.ok(asked.filter((a) => a === T.RULES[r].name).length >= 2)
       for (const r of earlier) assert.ok(asked.includes(T.RULES[r].name))
-      if (today.length > 1) assert.ok(list.every((q) => !q.key || found.some((e) => e.key === q.key)))
+      if (today.length > 2) assert.ok(list.every((q) => !q.key || found.some((e) => e.key === q.key)))
       const texts = list.filter((q) => q.text).map((q) => q.text.join('|'))
-      if (today.length > 1) assert.equal(new Set(texts).size, texts.length)
+      if (today.length > 2) assert.equal(new Set(texts).size, texts.length)
       for (const q of list) {
         assert.equal(new Set(q.options).size, 4)
         assert.ok(q.explain.includes(q.options[q.right]))
@@ -270,9 +304,10 @@ test('tajwid questions: one right answer, only rules that were taught, from what
 
 test('lessons of two phones come together', () => {
   const a = D.newKid(), b = D.newKid()
-  a.days.x = { tajwid: ['ikhfa'] }
+  a.days.x = { lesson: ['ikhfa', 'iqlab'], tajwid: ['ikhfa'] }
   b.days.x = { read: { '1:1': 1 } }
   assert.deepEqual(D.merge(a, b).days.x.tajwid, ['ikhfa'])
   assert.deepEqual(D.merge(b, a).days.x.tajwid, ['ikhfa'])
-  assert.ok(!('tajwid' in D.merge(b, b).days.x))
+  assert.deepEqual(D.merge(b, a).days.x.lesson, ['ikhfa', 'iqlab'])
+  assert.ok(!('tajwid' in D.merge(b, b).days.x) && !('lesson' in D.merge(b, b).days.x))
 })

@@ -32,7 +32,9 @@ export interface Day {
   listened?: Record<string, 1>
   read?: Record<string, 1>
   quiz?: Record<string, Quiz>
-  /** The tajwid rules of this day's lesson, once it was gone through. */
+  /** The tajwid rules this day's lesson shows. */
+  lesson?: string[]
+  /** The ones of them that were read. */
   tajwid?: string[]
 }
 export interface AyahRecord {
@@ -247,6 +249,7 @@ export function merge(a: Kid, b: Partial<Kid>): Kid {
       read: { ...l.read, ...r.read },
       quiz,
       ...(tajwid.length ? { tajwid } : {}),
+      ...(l.lesson || r.lesson ? { lesson: l.lesson ?? r.lesson } : {}),
       ...(l.tasks || r.tasks ? { tasks: !r.tasks || (l.tasks && l.tasks.t >= r.tasks.t) ? l.tasks : r.tasks } : {}),
     }
   }
