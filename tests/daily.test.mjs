@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as D from '../src/lib/daily.ts'
-import { RULES, questions } from '../src/lib/tajwid.ts'
+import * as T from '../src/lib/tajwid.ts'
 
 const did = (keys) => Object.fromEntries(keys.map((k) => [k, 1]))
 const quiz = (kind, points, total = kind === 'next' ? 5 : 10, asked = total) => ({ kind, points, right: Math.floor(points / 10), asked, total })
@@ -127,21 +127,94 @@ test('continue the ayah: never an ayah whose words come twice', () => {
   assert.deepEqual(D.nextPairs(known, text).map((p) => p[0]), ['109:1', '109:2', '109:4'])
 })
 
-test('tajwid questions: one right answer, a part that matches it', () => {
-  const data = JSON.parse(readFileSync(new URL('../src/data/tajwid-juz30.json', import.meta.url)))
-  for (let n = 0; n < 300; n++) {
-    const list = questions(data, new Set([112, 113]), 10)
-    assert.equal(list.length, 10)
-    for (const q of list) {
-      assert.equal(new Set(q.options).size, 4)
-      assert.ok(q.explain.includes(q.options[q.right]))
-      if (!q.text) continue
-      const [s, a] = q.key.split(':').map(Number)
-      const d = data.find((x) => x[0] === s && x[1] === a)
-      assert.equal(q.text.join(''), d[2])
-      const at = [q.text[0].length, q.text[0].length + q.text[1].length]
-      const here = d[3].filter((p) => p[0] < at[1] && at[0] < p[1]).map((p) => RULES[p[2]].name)
-      assert.deepEqual(q.options.filter((o) => here.includes(o)), [q.options[q.right]])
-    }
+test('continue the ayah: the surah costs 2 points, words cost 5', () => {
+  assert.deepEqual([D.nextPoints(false, false), D.nextPoints(true, false), D.nextPoints(false, true), D.nextPoints(true, true)], [10, 8, 5, 3])
+})
+
+test('a task in several surahs comes in parts of one surah, in the order of the ayat', () => {
+  assert.deepEqual(D.parts(['1:1', '1:2', '114:4', '114:5', '112:1', '114:1', '114:2']), [['1:1', '1:2'], ['114:1', '114:2'], ['114:4', '114:5'], ['112:1']])
+  assert.deepEqual(D.parts(['78:11', '78:12', '78:9', '78:10']), [['78:9', '78:10', '78:11', '78:12']])
+  assert.deepEqual(D.parts([]), [])
+})
+
+const tajwid = JSON.parse(readFileSync(new URL('../src/data/tajwid.json', import.meta.url)))
+const all = T.examples(tajwid)
+const inSurahs = (...s) => all.filter((e) => s.includes(Number(e.key.split(':')[0])))
+
+test('tajwid data: every rule is explained and has examples, Al-Fatihah is in it', () => {
+  assert.deepEqual([...new Set(all.map((e) => e.rule))].sort(), Object.keys(T.RULES).sort())
+  assert.equal(new Set(inSurahs(1).map((e) => e.key)).size, 7)
+  for (const e of all) {
+    assert.equal(e.text.join(''), tajwid.find((d) => `${d[0]}:${d[1]}` === e.key)[2])
+    // mad shilah and mad lin have names of their own
+    assert.ok(!/[\u06E5\u06E6]/.test(e.text[1]))
+    if (e.rule === 'madd_246' && /[وي]/.test(e.text[1])) assert.ok(!e.text[0].endsWith('\u064E'), e.key)
   }
+})
+
+test('tajwid lessons: three rules a day out of what was read, new ones first, then the oldest', () => {
+  const found = inSurahs(1, 112, 113, 114)
+  const here = new Set(found.map((e) => e.rule))
+  const days = {}
+  const seen = new Set()
+  for (let i = 1; seen.size < here.size; i++) {
+    assert.ok(i <= Math.ceil(here.size / 3))
+    const date = `2027-01-0${i}`
+    const rules = T.lessonRules(found, T.taught(days, date))
+    assert.equal(rules.length, 3)
+    if (seen.size + 3 <= here.size) assert.ok(rules.every((r) => here.has(r) && !seen.has(r)))
+    days[date] = { tajwid: rules }
+    rules.forEach((r) => seen.add(r))
+  }
+  assert.deepEqual(T.taught(days, '2027-01-01'), new Map())
+  const before = T.taught(days, '2027-02-01')
+  const next = T.lessonRules(found, before)
+  assert.ok(next.every((r) => [...before].every(([o, d]) => next.includes(o) || before.get(r) <= d)))
+})
+
+test('tajwid examples: different ayat, the last read first', () => {
+  const list = T.lessonExamples(inSurahs(1, 114), 'lam_shamsiyyah', (k) => (k === '114:6' ? 2 : 1))
+  assert.equal(list[0].key, '114:6')
+  assert.equal(new Set(list.map((e) => e.key)).size, 3)
+})
+
+test('tajwid questions: one right answer, only rules that were taught, from what was read', () => {
+  const found = inSurahs(1, 111, 112, 113, 114)
+  const cases = [
+    [['lam_shamsiyyah', 'madd_2', 'madd_246'], []],
+    [['ghunnah', 'qalqalah', 'ikhfa'], ['lam_shamsiyyah', 'madd_2', 'madd_246', 'iqlab']],
+    [['madd_6'], []], // only one example was read
+  ]
+  for (const [today, earlier] of cases)
+    for (let n = 0; n < 200; n++) {
+      const list = T.questions(found, all, today, earlier, 10)
+      assert.equal(list.length, 10)
+      const names = [...today, ...earlier].map((r) => T.RULES[r].name)
+      const asked = list.map((q) => q.explain.split(':')[0])
+      assert.ok(asked.every((a) => names.includes(a)))
+      for (const r of today) assert.ok(asked.filter((a) => a === T.RULES[r].name).length >= 2)
+      for (const r of earlier) assert.ok(asked.includes(T.RULES[r].name))
+      if (today.length > 1) assert.ok(list.every((q) => !q.key || found.some((e) => e.key === q.key)))
+      const texts = list.filter((q) => q.text).map((q) => q.text.join('|'))
+      if (today.length > 1) assert.equal(new Set(texts).size, texts.length)
+      for (const q of list) {
+        assert.equal(new Set(q.options).size, 4)
+        assert.ok(q.explain.includes(q.options[q.right]))
+        if (!q.text) continue
+        const [s, a] = q.key.split(':').map(Number)
+        const d = tajwid.find((x) => x[0] === s && x[1] === a)
+        const at = [q.text[0].length, q.text[0].length + q.text[1].length]
+        const here = d[3].filter((p) => p[0] < at[1] && at[0] < p[1]).map((p) => T.RULES[p[2]].name)
+        assert.deepEqual(q.options.filter((o) => here.includes(o)), [q.options[q.right]])
+      }
+    }
+})
+
+test('lessons of two phones come together', () => {
+  const a = D.newKid(), b = D.newKid()
+  a.days.x = { tajwid: ['ikhfa'] }
+  b.days.x = { read: { '1:1': 1 } }
+  assert.deepEqual(D.merge(a, b).days.x.tajwid, ['ikhfa'])
+  assert.deepEqual(D.merge(b, a).days.x.tajwid, ['ikhfa'])
+  assert.ok(!('tajwid' in D.merge(b, b).days.x))
 })

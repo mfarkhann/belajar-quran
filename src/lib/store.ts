@@ -104,4 +104,10 @@ export function recordQuiz(id: string, quiz: Quiz) {
   change((k) => ({ days: { ...k.days, [today]: { ...k.days[today], quiz: { ...k.days[today]?.quiz, [id]: quiz } } } }))
 }
 
+/** Today's tajwid lesson was gone through. */
+export function recordLesson(rules: string[]) {
+  const today = dateKey()
+  change((k) => ({ days: { ...k.days, [today]: { ...k.days[today], tajwid: rules } } }))
+}
+
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)

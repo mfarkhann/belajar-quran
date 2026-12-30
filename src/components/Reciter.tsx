@@ -186,8 +186,8 @@ export default function Reciter({ verses, quiz = false, onRead }: Props) {
               </button>
             )}
             {!quiz && <button onClick={() => verse && play(verse.key)} disabled={busy || !verse}>🔊 Dengar</button>}
-            <button onClick={() => setHint(true)} disabled={!verse || phase === 'checking'}>💡 Petunjuk</button>
-            <button onClick={showWord} disabled={!verse || phase === 'checking'}>👁 Tampilkan kata</button>
+            <button onClick={() => setHint(true)} disabled={!verse || phase === 'checking'}>{quiz ? '🔤 Huruf pertama' : '💡 Petunjuk'}</button>
+            <button onClick={showWord} disabled={!verse || phase === 'checking'}>👁 Tampilkan kata{quiz && ' (−5 poin)'}</button>
             {listening && idx + 1 < verses.length && <button onClick={() => reader.current?.next()}>⏭ Lewati ayat</button>}
             {!busy && !quiz && <button onClick={reset}>↺ Ulangi semua</button>}
             {!quiz && <span className="muted">Ayat {Math.min(at + 1, verses.length)}/{verses.length}</span>}
