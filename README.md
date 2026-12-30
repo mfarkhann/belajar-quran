@@ -91,12 +91,12 @@ npm run build
 
 - **Prestasiku:** anak bisa melihat poin, hafalan, materi tajwid, dan ayat yang perlu dilatih lagi.
 - **Hari ini:** ada total poin minggu ini, dibandingkan dengan minggu lalu.
-- **Pengaturan:** ada poin per minggu untuk 8 minggu terakhir.
+- **Prestasi anak:** di HP orang tua, ada tugas hari ini, poin 8 minggu terakhir, dan perkembangan hafalan anak.
 - **Dengar:** pilih dari surat apa sampai surat apa, lalu diputar berurutan. Bisa dijeda dan dilanjutkan.
 
 **Diperbarui**
 
-- **Pengaturan:** nama baru untuk menu Orang tua.
+- **Pengaturan:** nama baru untuk menu Orang tua, sekarang hanya berisi pengaturan.
 - **Hafalan:** pilihan per surat sekarang paling depan dan jadi pilihan awal.
 
 ### 1.0.0 (30 Desember 2026): versi pertama

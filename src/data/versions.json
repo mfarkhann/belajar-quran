@@ -12,8 +12,8 @@
         "text": "ada total poin minggu ini, dibandingkan dengan minggu lalu."
       },
       {
-        "name": "Pengaturan",
-        "text": "ada poin per minggu untuk 8 minggu terakhir."
+        "name": "Prestasi anak",
+        "text": "di HP orang tua, ada tugas hari ini, poin 8 minggu terakhir, dan perkembangan hafalan anak."
       },
       {
         "name": "Dengar",
@@ -23,7 +23,7 @@
     "changed": [
       {
         "name": "Pengaturan",
-        "text": "nama baru untuk menu Orang tua."
+        "text": "nama baru untuk menu Orang tua, sekarang hanya berisi pengaturan."
       },
       {
         "name": "Hafalan",
