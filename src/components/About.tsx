@@ -18,9 +18,9 @@ export default function About() {
   return (
     <>
       <section className="card privacy">
-        <h2>Tentang Hafalan Quran</h2>
+        <h2>Tentang Hafalan Al-Qur'an</h2>
         <p>
-          Hafalan Quran membantu anak menghafal dan menjaga hafalan Al-Qur’an sedikit demi sedikit setiap hari, dengan
+          Hafalan Al-Qur'an membantu anak menghafal dan menjaga hafalan Al-Qur’an sedikit demi sedikit setiap hari, dengan
           orang tua yang ikut memantau. Aplikasi ini gratis dan tidak memakai akun.
         </p>
         <p className="muted">Tanda bacaan dibuat otomatis dan bisa keliru. Aplikasi ini tidak menggantikan guru.</p>

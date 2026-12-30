@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import About from './components/About'
+import Achievements from './components/Achievements'
 import Listen from './components/Listen'
 import Offline from './components/Offline'
 import Parent from './components/Parent'
@@ -11,8 +12,8 @@ import { earlierDays } from './lib/progress'
 import { useStore } from './lib/store'
 import { LATEST, VERSIONS, markSeen, seenLatest } from './lib/versions'
 
-type Tab = 'today' | 'listen' | 'recite' | 'parent'
-const TABS: [Tab, string][] = [['today', '🏠 Hari ini'], ['listen', '🎧 Dengar'], ['recite', '🧠 Hafalan'], ['parent', '👨‍👩‍👧 Orang tua']]
+type Tab = 'today' | 'listen' | 'recite' | 'mine' | 'parent'
+const TABS: [Tab, string][] = [['today', '🏠 Hari ini'], ['listen', '🎧 Dengar'], ['recite', '🧠 Hafalan'], ['mine', '🏅 Prestasiku'], ['parent', '⚙️ Pengaturan']]
 
 export default function App() {
   const { kid, device } = useStore()
@@ -43,7 +44,7 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>🌙 Hafalan Quran</h1>
+        <h1>🌙 Hafalan Al-Qur'an</h1>
         <div className="stats">⭐ {pointsOn(kid, today)} poin · 🔥 {streak(kid, today, earlierDays())} hari</div>
       </header>
       {privacy ? (
@@ -67,6 +68,7 @@ export default function App() {
           {shown === 'today' && <Today />}
           {shown === 'listen' && <Listen />}
           {shown === 'recite' && <Recite />}
+          {shown === 'mine' && <Achievements />}
           {shown === 'parent' && <Parent />}
         </>
       )}

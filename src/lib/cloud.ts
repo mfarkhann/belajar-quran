@@ -36,7 +36,7 @@ async function signIn() {
 
 export function cloudError(e: unknown): string {
   const code = String((e as { code?: string })?.code ?? '')
-  if (code.includes('permission')) return 'Aturan Firebase untuk Hafalan Quran belum dipasang.'
+  if (code.includes('permission')) return "Aturan Firebase untuk Hafalan Al-Qur'an belum dipasang."
   if (code.includes('unavailable') || code.includes('network') || !navigator.onLine) return 'Belum ada internet. Data dikirim otomatis saat tersambung.'
   return `Gagal menyambung (${code || (e instanceof Error ? e.message : 'galat')}).`
 }

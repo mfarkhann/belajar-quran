@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { JUZ30 } from '../lib/audio'
-import { AYAT, MAX, addDays, dateKey, learned, pointsOn, score, streak, toListen } from '../lib/daily'
+import { AYAT, MAX, dateKey, learned, score, streak, toListen } from '../lib/daily'
 import type { Kid, Plan, Step } from '../lib/daily'
 import { earlierDays } from '../lib/progress'
-import { AUDIO_FAILED, audioUrl, describe, getChapters } from '../lib/quran'
+import { describe, getChapters } from '../lib/quran'
 import type { Chapter } from '../lib/quran'
 import { change, useStore } from '../lib/store'
 import Family from './Family'
+import MarkedAyat from './MarkedAyat'
+import { EightWeeks, PointStats, WeekChart } from './Weeks'
 
 const LABEL: Record<Step, string> = { listen: 'Mendengarkan', fresh: 'Hafalan baru', review: 'Murojaah', next: 'Sambung ayat', tajwid: 'Kuis tajwid' }
-const DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
-const weekday = (d: string) => new Date(d + 'T12:00:00').getDay()
 
 function TodayCard({ kid, chapters }: { kid: Kid; chapters: Chapter[] }) {
   const today = dateKey()
@@ -20,13 +20,11 @@ function TodayCard({ kid, chapters }: { kid: Kid; chapters: Chapter[] }) {
   const about: Partial<Record<Step, string>> = t
     ? { listen: describe(toListen(t), chapters), fresh: describe(t.fresh, chapters), review: describe(t.review, chapters) }
     : {}
-  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
-  const points = week.map((d) => pointsOn(kid, d))
-  const sum = (from: number) => Array.from({ length: 7 }, (_, i) => pointsOn(kid, addDays(today, from - i))).reduce((a, b) => a + b, 0)
   return (
     <div className="card">
       <h2>Kemajuan {kid.name || 'anak'}</h2>
-      <p><b>⭐ {s.total} poin hari ini</b> · 🔥 {streak(kid, today, earlierDays())} hari berturut-turut</p>
+      <PointStats kid={kid} />
+      <p>🔥 {streak(kid, today, earlierDays())} hari berturut-turut</p>
       {t ? (
         <table>
           <tbody>
@@ -43,48 +41,10 @@ function TodayCard({ kid, chapters }: { kid: Kid; chapters: Chapter[] }) {
       ) : (
         <p className="muted">Tugas hari ini belum dibuka.</p>
       )}
-      <h3>7 hari terakhir</h3>
-      <div className="week">
-        {week.map((d, i) => (
-          <div key={d}>
-            <small>{points[i] || ''}</small>
-            <i style={{ height: `${(80 * points[i]) / 300}px` }} />
-            <small>{DAYS[weekday(d)]}</small>
-          </div>
-        ))}
-      </div>
-      <p className="muted">{sum(0)} poin dalam 7 hari ini, {sum(-7)} poin dalam 7 hari sebelumnya.</p>
-    </div>
-  )
-}
-
-function Marked({ kid, chapters }: { kid: Kid; chapters: Chapter[] }) {
-  const { device } = useStore()
-  const [error, setError] = useState('')
-  const list = Object.entries(kid.ayat).filter(([, r]) => r.marked).sort((a, b) => b[1].marked - a[1].marked || b[1].t - a[1].t).slice(0, 10)
-  return (
-    <div className="card">
-      <h2>Ayat yang sering ditandai</h2>
-      {list.length ? (
-        <table>
-          <tbody>
-            {list.map(([k, r]) => (
-              <tr key={k}>
-                <td>{describe([k], chapters)}<small className="muted"> ditandai {r.marked} dari {r.times} kali{r.last ? '' : ', terakhir tanpa tanda'}</small></td>
-                <td><button className="small" aria-label="Dengar" onClick={() => {
-                  const a = new Audio(audioUrl(device.reciter, k))
-                  a.onerror = () => setError(AUDIO_FAILED)
-                  a.play().catch(() => {})
-                }}>🔊</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p className="muted">Belum ada ayat yang ditandai.</p>
-      )}
-      {error && <p className="err">{error}</p>}
-      <p className="muted">Tanda dibuat otomatis dan bisa keliru, terutama pada suara anak. Minta anak membacanya lagi dan simak langsung.</p>
+      <h3>Poin minggu ini</h3>
+      <WeekChart kid={kid} />
+      <h3>Poin per minggu, 8 minggu terakhir</h3>
+      <EightWeeks kid={kid} />
     </div>
   )
 }
@@ -183,7 +143,7 @@ export default function Parent() {
         <>
           <TodayCard kid={kid} chapters={chapters} />
           <PlanCard kid={kid} chapters={chapters} />
-          <Marked kid={kid} chapters={chapters} />
+          <MarkedAyat kid={kid} chapters={chapters} title="Ayat yang sering ditandai" note="Tanda dibuat otomatis dan bisa keliru, terutama pada suara anak. Minta anak membacanya lagi dan simak langsung." />
           <Surahs kid={kid} chapters={chapters} />
           <Family />
         </>

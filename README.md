@@ -1,4 +1,4 @@
-# 🌙 Hafalan Quran
+# 🌙 Hafalan Al-Qur'an
 
 Aplikasi web untuk membantu anak menghafal dan menjaga hafalan Al-Qur’an sedikit demi sedikit setiap hari, dengan orang tua yang ikut memantau.
 
@@ -15,8 +15,9 @@ Gratis, tanpa akun, dan bisa dipasang di HP seperti aplikasi biasa.
 - **Murojaah surat utuh.** Surat yang paling lama tidak diulang muncul lebih dulu. Surat pendek digabung sampai jumlah ayat harian; surat di atas 60 ayat dibagi per hari.
 - **Sambung ayat.** Aplikasi menampilkan ayat acak dari hafalan anak, lalu anak membaca ayat sesudahnya. Nama surat dan nomor ayat disembunyikan dan bisa dibuka sebagai petunjuk.
 - **Tajwid.** Materi singkat dengan contoh dan suara, lalu kuis 10 soal. Contohnya diambil dari ayat yang sudah dibaca anak.
-- **Dengar qari.** Ada lima pilihan qari. Suaranya bisa diunduh per surat, juz 30, atau seluruh Al-Qur’an.
-- **Pantauan orang tua.** Orang tua mengatur rencana hafalan dan melihat poin, kemajuan tiap surat, serta ayat yang sering ditandai, juga dari HP lain.
+- **Dengar qari.** Pilih dari surat apa sampai surat apa, lalu diputar berurutan. Ada lima pilihan qari. Suaranya bisa diunduh per surat, juz 30, atau seluruh Al-Qur’an.
+- **Prestasiku.** Anak melihat poin per minggu, hafalan, materi tajwid, dan ayat yang perlu dilatih lagi.
+- **Pantauan orang tua.** Di **Pengaturan**, orang tua mengatur rencana hafalan dan melihat poin 8 minggu terakhir, kemajuan tiap surat, serta ayat yang sering ditandai, juga dari HP lain.
 - **Tanpa internet.** Setelah disiapkan sekali, latihan bisa dilakukan tanpa sambungan.
 
 ## Poin harian
@@ -48,7 +49,7 @@ Contoh dan soal mencakup Al-Fatihah dan juz 30.
 ## Cara mulai
 
 1. Buka aplikasi di HP anak, lalu pilih **Tambahkan ke layar utama** di menu peramban.
-2. Buka **Orang tua**, pilih surat yang sedang dihafal, dan tandai surat yang sudah hafal.
+2. Buka **Pengaturan**, pilih surat yang sedang dihafal, dan tandai surat yang sudah hafal.
 3. Biarkan aplikasi terbuka dengan internet sampai muncul tulisan **Bisa dipakai tanpa internet**. Model bacaannya sekitar 56 MB.
 4. Bila ingin memantau dari HP lain, masukkan kode keluarga yang sama di kedua HP. Pilih kode yang sulit ditebak.
 

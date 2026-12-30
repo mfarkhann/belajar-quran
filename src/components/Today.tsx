@@ -10,6 +10,7 @@ import ListenTask from './ListenTask'
 import NextQuiz from './NextQuiz'
 import Reciter from './Reciter'
 import TajwidQuiz from './TajwidQuiz'
+import { PointStats } from './Weeks'
 
 const TITLES: Record<Step, string> = {
   listen: '🎧 Dengarkan ayat hari ini',
@@ -141,9 +142,7 @@ export default function Today() {
   return (
     <section>
       <div className="card">
-        <div className="points">
-          <b>⭐ {s.total}</b> poin hari ini
-        </div>
+        <PointStats kid={kid} />
         <progress max={goal} value={Math.min(goal, s.total)} aria-label="Poin hari ini" />
         <p className="muted">
           {s.bonus ? 'Masya Allah, semua tugas hari ini selesai! 🎉' : `Semua tugas selesai: ${goal} poin, sudah termasuk bonus ${MAX.bonus}.`}

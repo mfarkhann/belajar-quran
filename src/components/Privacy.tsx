@@ -33,9 +33,9 @@ export default function Privacy() {
   return (
     <section className="card privacy">
       <h2>Kebijakan Privasi</h2>
-      <p className="muted">Hafalan Quran · berlaku sejak 29 Desember 2026</p>
+      <p className="muted">Hafalan Al-Qur'an · berlaku sejak 29 Desember 2026</p>
       <p>
-        Hafalan Quran tidak memakai akun. Nama panggilan hanya diminta bila Anda menyambungkan HP dengan kode keluarga.
+        Hafalan Al-Qur'an tidak memakai akun. Nama panggilan hanya diminta bila Anda menyambungkan HP dengan kode keluarga.
         Bacaan Anda diperiksa di perangkat Anda sendiri. Rekaman hanya keluar dari perangkat bila Anda menyetujuinya.
       </p>
 
