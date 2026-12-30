@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.1.1",
+    "date": "30 Desember 2026",
+    "changed": [
+      {
+        "name": "Dengar",
+        "text": "bisa dijeda dan dilanjutkan dari layar kunci."
+      }
+    ],
+    "fixed": [
+      {
+        "name": "Dengar",
+        "text": "suara tetap berputar saat layar HP mati."
+      }
+    ]
+  },
+  {
     "version": "1.1.0",
     "date": "30 Desember 2026",
     "new": [
