@@ -146,10 +146,13 @@ export interface Example {
 export function examples(data: Marked[]): Example[] {
   return data.flatMap(([s, a, text, marks]) =>
     marks.flatMap((p): Example[] => {
-      const [from, to, rule] = p
+      const [start, to, rule] = p
+      // A small alif sits on the letter before it and has no width of its own: colour that letter with it.
+      let from = start
+      while (from > 0 && /\p{M}/u.test(text[from])) from--
       // The source puts these under the plain mad rules, but they are taught under names of their own:
       // mad shilah (the small wau and ya after a pronoun) and mad lin (wau or ya after a fathah).
-      const shilah = /[\u06E5\u06E6]/.test(text.slice(from, to))
+      const shilah = /[\u06E5\u06E6]/.test(text.slice(start, to))
       const lin = rule === 'madd_246' && /[وي]/.test(text[from]) && text[from - 1] === '\u064E'
       if (!RULES[rule] || shilah || lin) return []
       const also = marks.filter((x) => x !== p && x[0] < to && from < x[1]).map((x) => x[2])
