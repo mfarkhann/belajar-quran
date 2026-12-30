@@ -9,7 +9,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Hafalan Quran',
+        name: "Hafalan Al-Qur'an",
         short_name: 'Hafalan',
         lang: 'id',
         display: 'standalone',

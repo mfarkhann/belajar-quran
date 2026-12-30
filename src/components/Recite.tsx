@@ -8,7 +8,7 @@ type Scope = 'ayat' | 'page' | 'surah'
 /** Free practice: any ayat, page or surah. */
 export default function Recite() {
   const [chapters, setChapters] = useState<Chapter[]>([])
-  const [scope, setScope] = useState<Scope>('ayat')
+  const [scope, setScope] = useState<Scope>('surah')
   const [surah, setSurah] = useState(1)
   const [ayah, setAyah] = useState(1)
   const [to, setTo] = useState(1)
@@ -44,7 +44,7 @@ export default function Recite() {
     <section>
       <div className="card controls">
         <div className="tabs">
-          {(['ayat', 'page', 'surah'] as Scope[]).map((s) => (
+          {(['surah', 'ayat', 'page'] as Scope[]).map((s) => (
             <button key={s} className={scope === s ? 'on' : ''} onClick={() => setScope(s)}>
               {s === 'ayat' ? 'Per Ayat' : s === 'page' ? 'Per Halaman' : 'Per Surat'}
             </button>

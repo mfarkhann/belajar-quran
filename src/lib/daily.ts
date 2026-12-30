@@ -222,6 +222,14 @@ export function score(day: Day | undefined): Score {
 
 export const pointsOn = (kid: Kid, date: string) => score(kid.days[date]).total
 
+/** The days of a week, Monday first; `back` counts the weeks before this one. */
+export function weekDates(today: string, back = 0): string[] {
+  const [y, m, d] = today.split('-').map(Number)
+  const monday = addDays(today, -((new Date(y, m - 1, d).getDay() + 6) % 7) - 7 * back)
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i))
+}
+export const weekPoints = (kid: Kid, today: string, back = 0) => weekDates(today, back).reduce((n, d) => n + pointsOn(kid, d), 0)
+
 /** Days in a row with points, up to today or yesterday. `before` holds the days practised in earlier versions. */
 export function streak(kid: Kid, today: string, before: Set<string>): number {
   const active = (d: string) => before.has(d) || pointsOn(kid, d) > 0

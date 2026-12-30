@@ -4,14 +4,14 @@ import { ALL, JUZ30, download, hasAll, look, removeDownloads, sizeOf, stopDownlo
 const mb = (n: number | null) => (n === null ? '' : n >= 1000 ? ` (${(n / 1000).toFixed(1).replace('.', ',')} GB)` : ` (${n < 10 ? n.toFixed(1).replace('.', ',') : Math.round(n)} MB)`)
 
 /** Keeps the chosen reciter on the device. */
-export default function Download({ reciter, name, surah, surahName }: { reciter: string; name: string; surah: number; surahName: string }) {
+export default function Download({ reciter, name, surahs, label }: { reciter: string; name: string; surahs: number[]; label: string }) {
   const d = useDownloads()
   useEffect(() => {
     look(reciter)
   }, [reciter])
   const kept = d.kept[reciter]?.size ?? 0
   const run = d.running
-  const sets: [string, number[]][] = [[surahName, [surah]], ['Juz 30', JUZ30], ['Seluruh Al-Qur’an', ALL]]
+  const sets: [string, number[]][] = [[label, surahs], ['Juz 30', JUZ30], ['Seluruh Al-Qur’an', ALL]]
   return (
     <details className="card download">
       <summary>⬇️ Unduh suara {name} untuk didengar tanpa internet</summary>
@@ -23,11 +23,11 @@ export default function Download({ reciter, name, surah, surahName }: { reciter:
         </>
       ) : (
         <div className="actions">
-          {sets.map(([label, surahs]) =>
-            hasAll(d, reciter, surahs) ? (
-              <span key={label} className="kept">✓ {label} tersimpan</span>
+          {sets.map(([title, list]) =>
+            hasAll(d, reciter, list) ? (
+              <span key={title} className="kept">✓ {title} tersimpan</span>
             ) : (
-              <button key={label} onClick={() => download(reciter, surahs)}>{label}{mb(sizeOf(reciter, surahs))}</button>
+              <button key={title} onClick={() => download(reciter, list)}>{title}{mb(sizeOf(reciter, list))}</button>
             ),
           )}
         </div>

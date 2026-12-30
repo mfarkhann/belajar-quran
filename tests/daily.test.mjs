@@ -258,7 +258,7 @@ test('the version is the same in the app, the package and the README', () => {
       }
     }
     check(v.features ?? [], '')
-    for (const line of [...(v.new ?? []), ...(v.changed ?? []), ...(v.fixed ?? [])]) assert.ok(readme.includes(`- ${line}`), line)
+    for (const list of [v.new, v.changed, v.fixed]) check(list ?? [], '')
   }
 })
 
@@ -310,4 +310,14 @@ test('lessons of two phones come together', () => {
   assert.deepEqual(D.merge(b, a).days.x.tajwid, ['ikhfa'])
   assert.deepEqual(D.merge(b, a).days.x.lesson, ['ikhfa', 'iqlab'])
   assert.ok(!('tajwid' in D.merge(b, b).days.x) && !('lesson' in D.merge(b, b).days.x))
+})
+
+test('weeks run from Monday to Sunday, also over the new year', () => {
+  assert.deepEqual(D.weekDates('2026-12-30'), ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'])
+  assert.equal(D.weekDates('2027-01-03')[0], '2026-12-28') // a Sunday
+  assert.equal(D.weekDates('2027-01-04')[0], '2027-01-04') // a Monday
+  assert.equal(D.weekDates('2026-12-30', 7)[0], '2026-11-09')
+  const k = kid()
+  for (const d of ['2026-12-27', '2026-12-28', '2027-01-03']) k.days[d] = full(D.tasksFor(kid(), d, 1))
+  assert.deepEqual([D.weekPoints(k, '2026-12-30'), D.weekPoints(k, '2026-12-30', 1), D.weekPoints(k, '2026-12-30', 2)], [520, 260, 0])
 })

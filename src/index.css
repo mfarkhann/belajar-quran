@@ -72,3 +72,12 @@ td { padding: 7px 2px; border-top: 1px solid #f0e8d2; } td:last-child { text-ali
 .example .mushaf { margin-top: 4px; }
 .card.lesson p { line-height: 1.6; }
 .news { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: #eef8f2; }
+.stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+.stat-row > div { background: #f6f1e2; border-radius: 12px; padding: 8px 10px; }
+.stat-row b { display: block; font-size: 1.2rem; color: #1f7a5c; }
+.stat-row span { color: #666; font-size: .8rem; }
+.week .now { font-weight: 700; } .week .now i { background: #b8860b; }
+.weeks > div { display: grid; grid-template-columns: 118px 1fr 52px; gap: 8px; align-items: center; margin: 6px 0; font-size: .85rem; }
+.weeks small { text-align: end; }
+.bar { height: 10px; border-radius: 6px; background: #f0e8d2; overflow: hidden; }
+.bar i { display: block; height: 100%; background: #1f7a5c; }
