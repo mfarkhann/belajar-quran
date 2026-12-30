@@ -85,6 +85,16 @@ npm run build
 
 ## Riwayat versi
 
+### 1.1.1 (30 Desember 2026)
+
+**Diperbarui**
+
+- **Dengar:** bisa dijeda dan dilanjutkan dari layar kunci.
+
+**Diperbaiki**
+
+- **Dengar:** suara tetap berputar saat layar HP mati.
+
 ### 1.1.0 (30 Desember 2026)
 
 **Baru**
