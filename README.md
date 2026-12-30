@@ -17,7 +17,8 @@ Gratis, tanpa akun, dan bisa dipasang di HP seperti aplikasi biasa.
 - **Tajwid.** Materi singkat dengan contoh dan suara, lalu kuis 10 soal. Contohnya diambil dari ayat yang sudah dibaca anak.
 - **Dengar qari.** Pilih dari surat apa sampai surat apa, lalu diputar berurutan. Ada lima pilihan qari. Suaranya bisa diunduh per surat, juz 30, atau seluruh Al-Qur’an.
 - **Prestasiku.** Anak melihat poin per minggu, hafalan, materi tajwid, dan ayat yang perlu dilatih lagi.
-- **Pantauan orang tua.** Di **Pengaturan**, orang tua mengatur rencana hafalan dan melihat poin 8 minggu terakhir, kemajuan tiap surat, serta ayat yang sering ditandai, juga dari HP lain.
+- **Prestasi anak.** Di HP orang tua, menu ini menampilkan kemajuan anak: tugas hari ini, poin 8 minggu terakhir, kemajuan tiap surat, dan ayat yang sering ditandai.
+- **Pengaturan.** Tempat mengatur rencana hafalan dan menyambungkan HP dengan kode keluarga.
 - **Tanpa internet.** Setelah disiapkan sekali, latihan bisa dilakukan tanpa sambungan.
 
 ## Poin harian
